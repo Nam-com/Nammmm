@@ -20,7 +20,8 @@
 --rep:#5ee7ff;--rep-bg:rgba(94,231,255,.15);--rep-bd:rgba(94,231,255,.5);--primary-fg:#0b0720;--ring:rgba(150,215,255,.75);--glow1:rgba(139,123,255,.55);--cur:#fff;--glow:rgba(255,255,255,.4);--page:radial-gradient(ellipse at 72% 18%,#14204a 0%,#080c22 45%,#02030a 100%)}
 html[data-bg="galaxy"]{--page:radial-gradient(ellipse at 72% 18%,rgba(0,170,200,.16),transparent 55%),radial-gradient(ellipse at 18% 82%,rgba(190,30,140,.18),transparent 55%),#05030f}
 html[data-bg="black"]{--page:linear-gradient(180deg,#1c1c1c 0%,#0b0b0b 50%,#000 100%)}
-*{box-sizing:border-box}
+*{box-sizing:border-box;touch-action:manipulation} /* chạm nhanh 2 lần không phóng to trang */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html{height:100%;background:var(--page);background-attachment:fixed}
 body{margin:0;height:100dvh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"head" "stage" "sync" "bar";color:var(--fg);font-family:"Be Vietnam Pro","Segoe UI",system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 #space{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
@@ -284,6 +285,7 @@ html.xm-snow .tools button,html.xm-snow .pill,html.xm-snow .vol .spd,html.xm-sno
 @media (min-width:900px){.line{font-size:clamp(34px,3.6vw,56px)}.bar{padding:10px 32px 24px}}
 @media (max-height:520px) and (orientation:landscape){#play{width:48px;height:48px}.bar{padding-bottom:10px}.line{font-size:clamp(20px,4.4vw,30px)}#stage::before,#stage::after{height:24vh}html.xm-lights header{padding-top:28px;padding-bottom:4px}}
 @media (max-height:520px) and (max-width:899px) and (orientation:landscape){.bar{position:relative}.pills{position:absolute;left:20px;right:20px;top:14px;max-width:none;margin:0;justify-content:space-between;pointer-events:none}.pills .pill{pointer-events:auto;max-width:calc(50% - 150px)}}
+@media (pointer:coarse){textarea,.catrow input{font-size:16px}} /* iPhone tự phóng to khi bấm vào ô chữ nhỏ hơn 16px */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
