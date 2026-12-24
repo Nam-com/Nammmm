@@ -22,9 +22,12 @@ html[data-bg="galaxy"]{--page:radial-gradient(ellipse at 72% 18%,rgba(0,170,200,
 html[data-bg="black"]{--page:linear-gradient(180deg,#1c1c1c 0%,#0b0b0b 50%,#000 100%)}
 *{box-sizing:border-box;touch-action:manipulation} /* chạm nhanh 2 lần không phóng to trang */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-html{height:100%;background:var(--page);background-attachment:fixed}
-body{margin:0;height:100dvh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"head" "stage" "sync" "bar";color:var(--fg);font-family:"Be Vietnam Pro","Segoe UI",system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-#space{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+/* --gap: phần chiều cao iOS tính thiếu khi mở từ màn hình chính (xem fixGap), bình thường là 0 */
+html{height:calc(100% + var(--gap,0px));background:var(--page);background-attachment:fixed}
+#bgfill{display:none;position:fixed;left:0;right:0;top:0;height:calc(100% + var(--gap,0px));z-index:-3;pointer-events:none;background:var(--page)}
+html.gap #bgfill{display:block}
+body{margin:0;height:calc(100dvh + var(--gap,0px));overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"head" "stage" "sync" "bar";color:var(--fg);font-family:"Be Vietnam Pro","Segoe UI",system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#space{position:fixed;inset:0;z-index:-1;width:100%;height:calc(100% + var(--gap,0px));pointer-events:none}
 [hidden]{display:none!important}
 
 header{grid-area:head;display:flex;align-items:center;gap:12px;padding:12px 16px}
@@ -99,7 +102,7 @@ input[type=range]::-moz-range-track{height:4px;border-radius:9px;background:var(
 input[type=range]::-moz-range-progress{height:4px;border-radius:9px;background:#fff}
 input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff}
 
-.credit{position:fixed;right:12px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:5;font-size:15px;font-weight:700;letter-spacing:.05em;pointer-events:none;user-select:none;background:linear-gradient(90deg,#ff7eb3,#ffb86b,#8ef0ff,#c79bff,#ff7eb3);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 6px rgba(255,150,220,.45));animation:credFlow 6s linear infinite}
+.credit{position:fixed;right:12px;bottom:calc(6px + env(safe-area-inset-bottom,0px) - var(--gap,0px));z-index:5;font-size:15px;font-weight:700;letter-spacing:.05em;pointer-events:none;user-select:none;background:linear-gradient(90deg,#ff7eb3,#ffb86b,#8ef0ff,#c79bff,#ff7eb3);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 6px rgba(255,150,220,.45));animation:credFlow 6s linear infinite}
 .credit i{font-style:normal;-webkit-text-fill-color:#ff7eb3}
 @keyframes credFlow{to{background-position:250% 0}}
 
@@ -112,12 +115,13 @@ html[data-bg="galaxy"] body::before{width:90vmax;height:70vmax;left:-35vmax;top:
 html[data-bg="galaxy"] body::after{width:80vmax;height:80vmax;right:-35vmax;bottom:-40vmax;background:radial-gradient(closest-side,rgba(14,116,220,.55),rgba(190,24,93,.25) 55%,transparent);animation:drift 30s ease-in-out infinite alternate-reverse}
 @keyframes drift{to{transform:translate(10vmax,6vmax) rotate(25deg) scale(1.15)}}
 html[data-bg="black"] #space{display:none}
-#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+#fx{position:fixed;inset:0 0 calc(0px - var(--gap,0px));pointer-events:none;overflow:hidden;z-index:4}
 .fxp{position:absolute;line-height:1;pointer-events:none;text-shadow:0 0 8px currentColor;will-change:transform,opacity}
 
 /* ---- Hộp thoại ---- */
 dialog{border:1px solid var(--bd);border-radius:20px;padding:20px;background:var(--dlg);color:var(--fg);width:min(680px,94vw);max-height:92dvh}
-dialog::backdrop{background:var(--backdrop);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+dialog{bottom:calc(0px - var(--gap,0px))}
+dialog::backdrop{bottom:calc(0px - var(--gap,0px));background:var(--backdrop);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 dialog p{font-size:13px;color:var(--mute);line-height:1.55;margin:0 0 12px}
 code{background:var(--code);padding:1px 6px;border-radius:6px;font-size:12px}
 textarea{width:100%;height:min(42dvh,380px);background:var(--ta);color:var(--fg);border:1px solid var(--bd);border-radius:12px;padding:12px;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
@@ -215,7 +219,7 @@ body.playing .eq i{animation-play-state:running}
 .spdbody{padding:0 18px}
 .spdval{padding:4px 0 8px;font-size:44px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
 .spdbody input[type=range]{width:100%;flex:none}
-#moveLayer{position:fixed;inset:0;z-index:60;touch-action:none;cursor:grab;background:rgba(0,0,0,.2)}
+#moveLayer{position:fixed;inset:0 0 calc(0px - var(--gap,0px));z-index:60;touch-action:none;cursor:grab;background:rgba(0,0,0,.2)}
 #moveLayer.drag{cursor:grabbing}
 .movebar{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(580px,calc(100% - 24px));display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:center;padding:12px;border-radius:16px;background:rgba(10,12,28,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--bd);font-size:13px;text-align:center;cursor:default}
 .movebar span.t{flex:1 1 100%;font-weight:700;line-height:1.4}
@@ -274,7 +278,7 @@ input[type=color]{width:46px;height:38px;padding:2px;border:1px solid var(--bd);
 #plist li.na .plmain{opacity:.42}
 
 /* ---- Giáng sinh ---- */
-#xmas{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+#xmas{position:fixed;inset:0;z-index:-1;width:100%;height:calc(100% + var(--gap,0px));pointer-events:none}
 .cover .hat{display:none;position:absolute;z-index:2;left:-19%;top:-41%;width:86%;height:auto;transform:rotate(-17deg);pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
 html.xm-hat .cover .hat{display:block}
 html.xm-lights header{padding-top:38px}
@@ -290,6 +294,7 @@ html.xm-snow .tools button,html.xm-snow .pill,html.xm-snow .vol .spd,html.xm-sno
 </style>
 </head>
 <body>
+<div id="bgfill" aria-hidden="true"></div>
 <div id="galaxy" aria-hidden="true"></div>
 <canvas id="space" aria-hidden="true"></canvas>
 <canvas id="xmas" aria-hidden="true"></canvas>
@@ -490,6 +495,20 @@ let lines = [], curIdx = -1, demo = {on:false, t:0, last:0}, playlist = [], cur 
 let photos = [], avatarKey = '', bgOn = true, bgTimer = 0, bgI = 0, bgFlip = 0, heartsOn = true;
 let xm = {on: true, snow: true, lights: true, hat: true, sleigh: true, burst: true, amt: 1}; // hiệu ứng Giáng sinh
 let lastIn = null; // bài gần nhất thuộc thể loại đang lặp (để nghe xong bài chờ thì quay lại đúng chỗ)
+
+// Lỗi iOS (WebKit 313800): mở từ màn hình chính thì chiều cao trang bị thiếu đúng bằng thanh giờ/pin, để lại khoảng đen dưới đáy.
+// Chỉ bù khi đúng dấu hiệu đó: đang là app trên iPhone/iPad và phần thiếu so với màn hình = safe-area phía trên.
+let gapB = 0;
+const viewH = () => innerHeight + gapB;
+function fixGap(){
+  if (navigator.standalone !== true) return;
+  const p = document.createElement('div'); p.style.cssText = 'position:fixed;visibility:hidden;height:env(safe-area-inset-top,0px)'; document.body.appendChild(p);
+  const top = p.offsetHeight, w = innerWidth, h = document.documentElement.clientHeight, full = w > h ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height); p.remove();
+  const miss = full - h, g = top > 0 && Math.abs(miss - top) <= 3 ? miss : 0; if (g === gapB) return;
+  gapB = g; document.documentElement.style.setProperty('--gap', g + 'px'); document.documentElement.classList.toggle('gap', g > 0);
+  dispatchEvent(new Event('resize')); // vẽ lại nền và tuyết theo chiều cao mới
+}
+fixGap(); ['resize', 'orientationchange', 'pageshow', 'load'].forEach(n => addEventListener(n, fixGap)); [300, 1200].forEach(t => setTimeout(fixGap, t)); // iOS có khi báo số đúng trễ một chút
 
 const fmt = s => { s = Math.max(0, s|0); return (s/60|0) + ':' + String(s%60).padStart(2,'0'); };
 const tt = s => s.split(':').reduce((a, x) => a * 60 + parseFloat(x), 0); // hỗ trợ [mm:ss.xx] và [hh:mm:ss.xxx]
@@ -1504,14 +1523,14 @@ let spaceKick = null, solarApi = null;
   let solar = null, editing = false; // solar: {x, y, k} = vị trí (tỉ lệ màn hình) và kích thước do người dùng chọn
   try{ const j = JSON.parse(localStorage.getItem('lve-solar')); if (j && isFinite(j.x) && isFinite(j.y) && isFinite(j.k)) solar = j; }catch(e){}
   function layout(){
-    S = D * Math.max(.48, Math.min(1.25, Math.min(innerWidth, innerHeight * 1.1) / 760));
+    S = D * Math.max(.48, Math.min(1.25, Math.min(innerWidth, viewH() * 1.1) / 760));
     const wide = innerWidth > 700; sx = W * (wide ? .83 : .5); sy = H * (wide ? .32 : .27);
     if (solar){ sx = W * solar.x; sy = H * solar.y; S *= solar.k; }
   }
   function resize(){
-    W = cv.width = Math.round(innerWidth * D); H = cv.height = Math.round(innerHeight * D); layout();
-    stars = Array.from({length: Math.max(90, Math.min(280, Math.round(innerWidth * innerHeight / 5200)))}, mkStar);
-    vstars = Array.from({length: Math.max(110, Math.min(300, Math.round(innerWidth * innerHeight / 5500)))}, mkV);
+    W = cv.width = Math.round(innerWidth * D); H = cv.height = Math.round(viewH() * D); layout();
+    stars = Array.from({length: Math.max(90, Math.min(280, Math.round(innerWidth * viewH() / 5200)))}, mkStar);
+    vstars = Array.from({length: Math.max(110, Math.min(300, Math.round(innerWidth * viewH() / 5500)))}, mkV);
   }
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   solarApi = {
@@ -1788,7 +1807,7 @@ function xmasBurst(elm){ // chạy thêm bên cạnh hiệu ứng tim, không th
     const z = Math.pow(Math.random(), 1.5), cr = Math.random() < .16;
     return {x: rnd(0, W), y: any ? rnd(-20 * D, H) : rnd(-40 * D, -8 * D), z, cr: cr ? 1 + (Math.random() * CRYS.length | 0) : 0, r: (cr ? 5 + z * 6 : 1.3 + z * 3) * D, v: (20 + z * 46) * D, sw: rnd(8, 24) * D, f: rnd(.3, .9), p: rnd(0, TAU), rot: rnd(0, TAU), vr: rnd(-.7, .7), al: .35 + z * .5};
   };
-  const want = () => xm.snow ? Math.round(Math.max(38, Math.min(190, innerWidth * innerHeight / 7600)) * xm.amt) : 0;
+  const want = () => xm.snow ? Math.round(Math.max(38, Math.min(190, innerWidth * viewH() / 7600)) * xm.amt) : 0;
   function drawSnow(t, dt){
     wind += ((Math.sin(t / 7000) * 14 + Math.sin(t / 2900) * 6) * D - wind) * Math.min(1, dt);
     for (const o of flakes){
@@ -1900,7 +1919,7 @@ function xmasBurst(elm){ // chạy thêm bên cạnh hiệu ứng tim, không th
   }
   const kick = () => { if (running) return; running = true; last = performance.now(); requestAnimationFrame(frame); };
   function fill(){ const n = want(); while (flakes.length < n) flakes.push(mkFlake(true)); flakes.length = n; }
-  function resize(){ W = cv.width = Math.round(innerWidth * D); H = cv.height = Math.round(innerHeight * D); flakes = []; fill(); layLights(); kick(); }
+  function resize(){ W = cv.width = Math.round(innerWidth * D); H = cv.height = Math.round(viewH() * D); flakes = []; fill(); layLights(); kick(); }
   function apply(save){
     ['lights', 'hat', 'snow'].forEach(k => root.classList.toggle('xm-' + k, xm.on && xm[k]));
     document.querySelectorAll('#pXm .switch').forEach(b => b.setAttribute('aria-checked', !!xm[b.dataset.x]));
@@ -2008,7 +2027,7 @@ function xmasBurst(elm){ // chạy thêm bên cạnh hiệu ứng tim, không th
   });
   layer.addEventListener('pointermove', e => {
     if (!drag) return; const c = solarApi.get();
-    solarApi.set(drag.cx + (e.clientX - drag.x) / innerWidth, drag.cy + (e.clientY - drag.y) / innerHeight, c.k);
+    solarApi.set(drag.cx + (e.clientX - drag.x) / innerWidth, drag.cy + (e.clientY - drag.y) / viewH(), c.k);
   });
   const end = () => { if (!drag) return; drag = null; layer.classList.remove('drag'); solarApi.save(); };
   layer.addEventListener('pointerup', end); layer.addEventListener('pointercancel', end);
