@@ -231,20 +231,57 @@ body.playing .eq i{animation-play-state:running}
 .custom label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
 .custom button{padding:0 16px;font-size:13px}
 input[type=color]{width:46px;height:38px;padding:2px;border:1px solid var(--bd);border-radius:10px;background:none;cursor:pointer}
-@media (min-width:900px){.bar{position:relative}.vol{position:absolute;right:32px;top:22px;margin:0;width:230px}}
-@media (max-width:639px){#plist .plact{width:36px;min-width:36px}#plDlg,#phDlg,#bgDlg,#spdDlg,#slpDlg,#catDlg{margin:auto 0 0;width:100%;max-width:none;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}.tools{gap:6px}.tools button{min-width:42px;min-height:42px}}
-@media (min-width:640px){.lbl{display:inline}.tools button{padding:0 16px}h1{font-size:18px}.cover.has-photo{width:62px;height:62px}header{padding:16px 24px}}
+/* ---- Nút lặp thể loại + nghe offline ---- */
+.pills{display:flex;justify-content:center;gap:8px;margin-bottom:8px}
+.pill{min-width:0;min-height:36px;padding:0 14px;font-size:12.5px;color:var(--mute);gap:7px}
+.pill svg{width:16px;height:16px;flex:none}
+.pill span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
+#loopBtn{flex:0 1 auto;overflow:hidden}
+#offBtn{flex:none}
+.pill.on{color:var(--rep);border-color:var(--rep-bd);background:var(--rep-bg)}
+#loopDlg,#offDlg{padding:0;width:min(560px,94vw);overflow:auto}
+.lpintro{padding:0 18px 8px;margin:0}
+#loopList{padding:0 10px 4px}
+.lpi{width:100%;justify-content:flex-start;gap:12px;min-height:54px;padding:8px 12px;border:0;border-radius:14px;background:none;font-size:15px;text-align:left}
+.lpi:hover{background:var(--hover)}
+.lpi:disabled{opacity:.45;cursor:default;background:none}
+.lpi>i{width:12px;height:12px;border-radius:50%;background:var(--cc,#8a8fa3);flex:none}
+.lpi b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
+.lpi em{font-style:normal;font-weight:500;font-size:12.5px;color:var(--mute);flex:none}
+.lpi[aria-checked="true"]{background:var(--act)}
+.lpi[aria-checked="true"] b{color:var(--acc2)}
+.offrow{display:flex;gap:12px;align-items:flex-start;padding:9px 18px;font-size:14px;line-height:1.45}
+.offrow>i{flex:none;width:22px;height:22px;border-radius:50%;font:800 13px/22px inherit;font-family:inherit;font-style:normal;text-align:center;background:var(--track);color:#fff}
+.offrow.ok>i{background:#2fbf71;color:#04170d}
+.offrow.warn>i{background:#ffb454;color:#2b1a05}
+.offrow b{display:block}
+.offrow span{color:var(--mute);font-size:13px}
+#offActs{flex-wrap:wrap;padding-top:10px}
+#offDlg button:disabled{opacity:.6;cursor:default}
+
+/* ---- Giáng sinh ---- */
+#xmas{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+.cover .hat{display:none;position:absolute;z-index:2;left:-19%;top:-41%;width:86%;height:auto;transform:rotate(-17deg);pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+html.xm-hat .cover .hat{display:block}
+html.xm-lights header{padding-top:38px}
+html.xm-snow .tools button,html.xm-snow .pill,html.xm-snow .vol .spd,html.xm-snow .vol .slp{-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+@media (min-width:900px){.bar{position:relative}.vol{position:absolute;right:32px;top:22px;margin:0;width:230px}.pills{position:absolute;left:32px;top:21px;margin:0;max-width:calc(50% - 180px)}}
+@media (max-width:639px){#plist .plact{width:36px;min-width:36px}#plDlg,#phDlg,#bgDlg,#spdDlg,#slpDlg,#catDlg,#loopDlg,#offDlg{margin:auto 0 0;width:100%;max-width:none;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}.tools{gap:6px}.tools button{min-width:42px;min-height:42px}}
+@media (min-width:640px){.lbl{display:inline}.tools button{padding:0 16px}h1{font-size:18px}.cover.has-photo{width:62px;height:62px}header{padding:16px 24px}html.xm-lights header{padding-top:42px}}
 @media (min-width:900px){.line{font-size:clamp(34px,3.6vw,56px)}.bar{padding:10px 32px 24px}}
-@media (max-height:520px) and (orientation:landscape){#play{width:48px;height:48px}.bar{padding-bottom:10px}.line{font-size:clamp(20px,4.4vw,30px)}#stage::before,#stage::after{height:24vh}}
+@media (max-height:520px) and (orientation:landscape){#play{width:48px;height:48px}.bar{padding-bottom:10px}.line{font-size:clamp(20px,4.4vw,30px)}#stage::before,#stage::after{height:24vh}html.xm-lights header{padding-top:28px;padding-bottom:4px}}
+@media (max-height:520px) and (max-width:899px) and (orientation:landscape){.bar{position:relative}.pills{position:absolute;left:20px;right:20px;top:14px;max-width:none;margin:0;justify-content:space-between;pointer-events:none}.pills .pill{pointer-events:auto;max-width:calc(50% - 150px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="galaxy" aria-hidden="true"></div>
 <canvas id="space" aria-hidden="true"></canvas>
+<canvas id="xmas" aria-hidden="true"></canvas>
 <div id="fx" aria-hidden="true"></div>
 <header>
-  <button class="cover" id="cover" type="button" aria-label="Ảnh của em" title="Ảnh của em – bấm để xem và thêm ảnh"><img id="coverImg" alt="" hidden><span class="plus" aria-hidden="true">+</span></button>
+  <button class="cover" id="cover" type="button" aria-label="Ảnh của em" title="Ảnh của em – bấm để xem và thêm ảnh"><img id="coverImg" alt="" hidden><span class="plus" aria-hidden="true">+</span>
+    <svg class="hat" viewBox="0 0 64 46" aria-hidden="true"><path d="M8 35C10 18 21 5 35 4c13-1 21 8 23 20-5-5-10-6-14-4 4 5 6 10 7 15z" fill="#dc2338"/><path d="M35 4c13-1 21 8 23 20-5-5-10-6-14-4-2-6-6-11-14-15.3z" fill="#a9142a"/><rect x="3" y="31" width="53" height="12" rx="6" fill="#fff"/><path d="M9 40h41" stroke="#cfdcf2" stroke-width="2.5" stroke-linecap="round"/><circle cx="57" cy="26" r="6" fill="#fff"/><path d="M53.5 29.5a5 5 0 0 0 6 .8" stroke="#cfdcf2" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></button>
   <div class="ttl"><h1>Là vì em</h1><div class="sub" id="status">Chưa chọn file nhạc</div></div>
   <div class="tools">
     <button id="plBtn" title="Danh sách phát" aria-label="Danh sách phát"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h12M3 12h12M3 18h7"/><circle cx="18" cy="17" r="2.5"/><path d="M20.5 17V8l-3 1"/></svg><span class="lbl">Danh sách</span><span class="qbadge" id="qbadge" hidden></span></button>
@@ -261,6 +298,10 @@ input[type=color]{width:46px;height:38px;padding:2px;border:1px solid var(--bd);
   <span id="syncdone" style="display:contents" hidden><a id="dl" class="btn primary" download="la-vi-em.lrc">Tải file .lrc</a><button id="closesync">Đóng</button></span>
 </div>
 <div class="bar">
+  <div class="pills">
+    <button id="loopBtn" class="pill" type="button" aria-haspopup="dialog"></button>
+    <button id="offBtn" class="pill" type="button" aria-haspopup="dialog"></button>
+  </div>
   <div class="ctrl">
     <button id="shuf" class="ico" aria-label="Phát ngẫu nhiên" aria-pressed="false"></button>
     <button id="prev" class="skip" aria-label="Bài trước"></button>
@@ -300,7 +341,7 @@ input[type=color]{width:46px;height:38px;padding:2px;border:1px solid var(--bd);
 
 <dialog id="bgDlg" aria-label="Tùy chỉnh giao diện">
   <div class="plhead"><h2>Tùy chỉnh</h2><button id="bgClose" class="ico" aria-label="Đóng"></button></div>
-  <div class="tabs" role="tablist"><button type="button" role="tab" data-t="bg">Nền</button><button type="button" role="tab" data-t="txt">Lời hát</button></div>
+  <div class="tabs" role="tablist"><button type="button" role="tab" data-t="bg">Nền</button><button type="button" role="tab" data-t="txt">Lời hát</button><button type="button" role="tab" data-t="xm">Giáng sinh</button></div>
 
   <div class="panel" id="pBg">
     <div class="sech">Kiểu nền</div>
@@ -331,6 +372,40 @@ input[type=color]{width:46px;height:38px;padding:2px;border:1px solid var(--bd);
     <div class="switchrow"><span>Tim bay lên khi sang câu mới</span><button id="heartsBtn" class="switch" type="button" role="switch" aria-checked="true" aria-label="Hiệu ứng tim"></button></div>
     <div class="plfoot"><span>Hiệu ứng chạy đúng lúc câu hát đến mốc thời gian trong file lời. Bấm khung xem thử để xem lại.</span></div>
   </div>
+
+  <div class="panel" id="pXm" hidden>
+    <div class="switchrow"><span>Bật không khí Giáng sinh</span><button class="switch" type="button" role="switch" data-x="on" aria-checked="true" aria-label="Bật không khí Giáng sinh"></button></div>
+    <div id="xmMore">
+      <div class="sech">Hiệu ứng</div>
+      <div class="switchrow"><span>Tuyết rơi</span><button class="switch" type="button" role="switch" data-x="snow" aria-checked="true" aria-label="Tuyết rơi"></button></div>
+      <div class="switchrow"><span>Dây đèn nhấp nháy</span><button class="switch" type="button" role="switch" data-x="lights" aria-checked="true" aria-label="Dây đèn nhấp nháy"></button></div>
+      <div class="switchrow"><span>Mũ Noel trên ảnh đại diện</span><button class="switch" type="button" role="switch" data-x="hat" aria-checked="true" aria-label="Mũ Noel trên ảnh đại diện"></button></div>
+      <div class="switchrow"><span>Xe tuần lộc bay ngang trời</span><button class="switch" type="button" role="switch" data-x="sleigh" aria-checked="true" aria-label="Xe tuần lộc bay ngang trời"></button></div>
+      <div class="switchrow"><span>Bông tuyết rơi khi sang câu mới</span><button class="switch" type="button" role="switch" data-x="burst" aria-checked="true" aria-label="Bông tuyết rơi khi sang câu mới"></button></div>
+      <div class="sech">Lượng tuyết</div>
+      <div class="chips" id="xmAmt" role="radiogroup" aria-label="Lượng tuyết"></div>
+      <div class="sech">Màu nền Giáng sinh</div>
+      <div class="chips" id="xmBg"></div>
+      <div class="custom" id="xmFlyRow"><button id="xmFly" type="button" class="primary">Gọi xe tuần lộc bay qua</button></div>
+    </div>
+    <div class="plfoot"><span id="xmNote">Các hiệu ứng cũ (hệ mặt trời, thiên hà, tim bay…) vẫn chạy bình thường. Hết mùa Noel thì tắt công tắc trên cùng.</span></div>
+  </div>
+</dialog>
+
+<dialog id="loopDlg" aria-label="Lặp lại theo thể loại">
+  <div class="plhead"><h2>Lặp lại theo thể loại</h2><button id="loopClose" class="ico" aria-label="Đóng"></button></div>
+  <p class="lpintro">Chọn một thể loại, các bài trong đó sẽ được phát đi phát lại cho đến khi bạn đổi.</p>
+  <div id="loopList" role="radiogroup" aria-label="Thể loại để lặp lại"></div>
+  <div class="plfoot"><span>Bài nằm sai thể loại? Mở danh sách rồi bấm nút nhãn cạnh bài để chuyển.</span><button id="loopPl" type="button" style="padding:0 16px">Mở danh sách</button></div>
+</dialog>
+
+<dialog id="offDlg" aria-label="Nghe offline">
+  <div class="plhead"><h2>Nghe offline</h2><button id="offClose" class="ico" aria-label="Đóng"></button></div>
+  <div id="offBody"></div>
+  <div class="sech" id="offPickH" hidden>Chọn nhạc muốn tải</div>
+  <div class="chips catchips" id="offPick" role="radiogroup" aria-label="Chọn nhạc muốn tải" hidden></div>
+  <div class="custom" id="offActs"><button id="offDown" type="button" class="primary" hidden></button><button id="offStop" type="button" hidden>Dừng tải</button><button id="offInst" type="button" class="primary" hidden>Cài thành ứng dụng</button><button id="offDel" type="button" hidden>Xóa nhạc đã tải</button></div>
+  <div class="plfoot"><span id="offNote"></span></div>
 </dialog>
 
 <dialog id="catDlg" aria-label="Thể loại nhạc">
@@ -397,6 +472,8 @@ const REDUCE = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const audio = $('audio'), stage = $('stage'), seek = $('seek'), playBtn = $('play');
 let lines = [], curIdx = -1, demo = {on:false, t:0, last:0}, playlist = [], cur = -1, repeat = 'all', shuffle = false, sOrder = [], dragging = false, queue = [];
 let photos = [], avatarKey = '', bgOn = true, bgTimer = 0, bgI = 0, bgFlip = 0, heartsOn = true;
+let xm = {on: true, snow: true, lights: true, hat: true, sleigh: true, burst: true, amt: 1}; // hiệu ứng Giáng sinh
+let lastIn = null; // bài gần nhất thuộc thể loại đang lặp (để nghe xong bài chờ thì quay lại đúng chỗ)
 
 const fmt = s => { s = Math.max(0, s|0); return (s/60|0) + ':' + String(s%60).padStart(2,'0'); };
 const tt = s => s.split(':').reduce((a, x) => a * 60 + parseFloat(x), 0); // hỗ trợ [mm:ss.xx] và [hh:mm:ss.xxx]
@@ -460,7 +537,7 @@ function tick(force){
     lines.forEach((l, i) => { l.el.classList.toggle('cur', i === idx); l.el.classList.toggle('past', i < idx); });
     curIdx = idx;
     stage.classList.toggle('idle', idx < 0 && lines.length > 0);
-    if (idx >= 0 && idx !== prevIdx) cuteBurst(lines[idx].el);
+    if (idx >= 0 && idx !== prevIdx){ cuteBurst(lines[idx].el); xmasBurst(lines[idx].el); }
     if (idx < 0 && lines.length) stage.scrollTo({top: 0, behavior: 'smooth'});
     if (idx >= 0) lines[idx].el.scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
   }
@@ -542,7 +619,7 @@ function loadText(text){
 $('tap').onclick = tap; $('undo').onclick = undo;
 $('closesync').onclick = () => { $('syncbar').hidden = true; };
 document.addEventListener('keydown', e => {
-  if (!syncMode || dlg.open || $('plDlg').open || $('phDlg').open || $('bgDlg').open) return;
+  if (!syncMode || dlg.open || $('plDlg').open || $('phDlg').open || $('bgDlg').open || $('loopDlg').open || $('offDlg').open) return;
   if (e.code === 'Space' || e.code === 'Enter'){ e.preventDefault(); if (!e.repeat) tap(); }
   else if (e.code === 'Backspace'){ e.preventDefault(); undo(); }
 });
@@ -587,6 +664,7 @@ function setRepeat(m, save){
   b.setAttribute('aria-pressed', m !== 'off'); b.innerHTML = m === 'one' ? IC.rep1 : IC.rep;
   b.title = RMODE[m] + ' (bấm để đổi chế độ)'; b.setAttribute('aria-label', b.title);
   if (save){ try{ localStorage.setItem('lve-rmode', m); }catch(e){} flash(RMODE[m]); }
+  loopPill();
 }
 const ORD = 'lve-order';
 // ---- Thể loại nhạc ----
@@ -641,7 +719,7 @@ function buildOrder(){
 }
 // Thứ tự phát thực tế: danh sách gốc, hoặc thứ tự đã trộn khi bật ngẫu nhiên.
 function seq(){
-  const base = scoped();
+  const base = playable(scoped());
   if (!shuffle) return base;
   if (!sOrder.length) buildOrder();
   else if (sOrder.length !== base.length || sOrder.some(x => !base.includes(x))){
@@ -654,7 +732,8 @@ function seq(){
 // Chỉ số bài kế tiếp theo thứ tự phát; -1 nếu hết danh sách và không được quay vòng.
 function nextIdx(force){
   const q = seq(); if (!q.length) return -1;
-  const pos = q.indexOf(playlist[cur]);
+  let pos = q.indexOf(playlist[cur]);
+  if (pos < 0 && scope && lastIn) pos = q.indexOf(lastIn); // vừa nghe bài chờ ngoài thể loại → quay lại đúng chỗ
   if (pos < 0) return playlist.indexOf(q[0]); // đang ở ngoài thể loại → vào thể loại đã chọn
   if (pos + 1 < q.length) return playlist.indexOf(q[pos + 1]);
   if (!force && repeat !== 'all') return -1;
@@ -705,16 +784,23 @@ function dragStart(e, li, from, gr, ul, done){
   };
   gr.addEventListener('pointermove', mv); gr.addEventListener('pointerup', up); gr.addEventListener('pointercancel', up);
 }
-function ensureDur(x){
+let DUR = {}, durT = 0; try{ DUR = JSON.parse(localStorage.getItem('lve-dur') || '{}') || {}; }catch(e){}
+function keepDur(x){ if (!x.dur || DUR[x.name] === x.dur) return; DUR[x.name] = x.dur; clearTimeout(durT); durT = setTimeout(() => { try{ localStorage.setItem('lve-dur', JSON.stringify(DUR)); }catch(e){} }, 600); }
+function ensureDur(x){ // thời lượng đã dò một lần thì nhớ lại, không dò lại cả danh sách mỗi lần mở trang
+  if (x.dur == null && DUR[x.name]) x.dur = DUR[x.name];
   if (x.dur != null || x.durLoading) return; x.durLoading = true;
   const a = new Audio(); a.preload = 'metadata';
-  a.onloadedmetadata = () => { x.dur = isFinite(a.duration) ? a.duration : 0; if ($('plDlg').open && !dragging) renderPlaylist(); };
+  a.onloadedmetadata = () => { x.dur = isFinite(a.duration) ? a.duration : 0; keepDur(x); if ($('plDlg').open && !dragging) renderPlaylist(); };
   a.onerror = () => { x.dur = 0; };
   a.src = x.url;
 }
 const GRIP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>';
 IC.tag = svg('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3" fill="currentColor"/>');
 IC.shuf = svg('<path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/>');
+IC.down = svg('<path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/>');
+IC.offok = svg('<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16 9.5"/>');
+IC.nonet = svg('<path d="M3 3l18 18M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 4-2.4M19 12.9a10 10 0 0 0-4.2-2.5M12 20h.01"/>');
+let shellOk = false, swFail = false, instEvt = null; // trạng thái nghe offline
 
 const IQ = svg('<path d="M3 6h13M3 12h9M3 18h6"/><path d="M18 13v7M14.5 16.5h7"/>');
 const IQ_ON = svg('<path d="M3 6h13M3 12h9M3 18h6"/><path d="M15 17l2.5 2.5L22 14"/>');
@@ -723,13 +809,43 @@ const IQ_ON = svg('<path d="M3 6h13M3 12h9M3 18h6"/><path d="M15 17l2.5 2.5L22 1
 function setScope(id, play){
   scope = id || ''; try{ localStorage.setItem('lve-scope', scope); }catch(e){}
   sOrder = []; if (shuffle) buildOrder();
-  const q = scoped();
+  const q = playable(scoped());
   if (play && q.length){
     const t = shuffle && q.length > 1 ? q[Math.floor(Math.random() * q.length)] : q[0];
     loadSong(playlist.indexOf(t), true);
     flash('Đang nghe theo thể loại: ' + (catById(scope) || {name: ''}).name);
   } else { if (cur >= 0) $('status').textContent = statusText(); if (!play) flash(scope ? 'Chỉ phát thể loại: ' + (catById(scope) || {name: ''}).name : 'Phát tất cả các bài'); renderPlaylist(); }
 }
+// ---- Lặp đi lặp lại một thể loại ----
+function loopCategory(id){
+  const q = id ? playlist.filter(s => catKey(s) === id) : playlist;
+  if (id && !q.length) return;
+  if (repeat !== 'all') setRepeat('all', true);
+  const inside = cur >= 0 && q.includes(playlist[cur]);
+  setScope(id, !!id && !inside); // đang nghe đúng thể loại rồi thì không phát lại từ đầu
+  if (id && inside && audio.paused && !syncMode) audio.play().catch(() => {});
+  flash(id ? 'Đang lặp lại thể loại: ' + catById(id).name : 'Lặp lại tất cả các bài');
+}
+function loopPill(){
+  const b = $('loopBtn'), c = scope ? catById(scope) : null, on = !!c && repeat === 'all';
+  b.innerHTML = IC.rep; b.appendChild(el('span', '', c ? (on ? 'Đang lặp: ' : 'Thể loại: ') + c.name : 'Lặp theo thể loại'));
+  b.classList.toggle('on', on); b.title = 'Chọn thể loại để phát đi phát lại';
+}
+function renderLoop(){
+  const box = $('loopList'), n = {}; box.innerHTML = '';
+  playlist.forEach(s => { const k = catKey(s); n[k] = (n[k] || 0) + 1; });
+  const items = [{id: '', name: 'Tất cả bài hát', color: '#ffffff', n: playlist.length}, ...cats.map(c => ({...c, n: n[c.id] || 0}))];
+  if (n._none) items.push({...catById('_none'), n: n._none});
+  items.forEach(x => {
+    const b = el('button', 'lpi'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', x.id === scope); b.disabled = !x.n;
+    b.append(dot(x), el('b', '', x.name), el('em', '', x.n ? x.n + ' bài' : 'Chưa có bài'));
+    b.onclick = () => { loopCategory(x.id); $('loopDlg').close(); }; box.appendChild(b);
+  });
+}
+$('loopBtn').onclick = () => { renderLoop(); $('loopDlg').showModal(); };
+$('loopClose').innerHTML = IC.x; $('loopClose').onclick = () => $('loopDlg').close();
+$('loopDlg').addEventListener('click', e => { if (e.target === $('loopDlg')) $('loopDlg').close(); });
+$('loopPl').onclick = () => { $('loopDlg').close(); viewCat = scope; renderPlaylist(); $('plDlg').showModal(); };
 function setCat(s, id){ catMap[s.name] = id; saveCats(); ensureScope(); if (cur >= 0) $('status').textContent = statusText(); renderPlaylist(); }
 function addCat(name){
   name = String(name || '').trim(); if (!name) return null;
@@ -759,8 +875,8 @@ function renderCatChips(){
     const b = el('button', '', 'Phát tất cả'); b.type = 'button'; b.onclick = () => setScope(''); bar.appendChild(b);
   }
   if (viewCat && viewCat !== scope && n[viewCat]){
-    const c = catById(viewCat), b = el('button', 'primary', '▶ Phát thể loại “' + c.name + '”'); b.type = 'button';
-    b.onclick = () => { setScope(viewCat, true); $('plDlg').close(); }; bar.appendChild(b);
+    const c = catById(viewCat), b = el('button', 'primary', '▶ Phát lặp lại “' + c.name + '”'); b.type = 'button';
+    b.onclick = () => { loopCategory(viewCat); $('plDlg').close(); }; bar.appendChild(b);
   }
   bar.hidden = !bar.children.length;
   $('plAllH').textContent = viewCat ? catById(viewCat).name : 'Tất cả bài hát';
@@ -822,7 +938,7 @@ function renderQueue(){
   });
 }
 function renderPlaylist(){
-  ensureScope(); qSync(); renderQueue(); renderCatChips();
+  ensureScope(); qSync(); renderQueue(); renderCatChips(); loopPill(); offPill();
   const ul = $('plist'); ul.innerHTML = '';
   if (playlist.length && viewCat && !playlist.some(s => catKey(s) === viewCat)) viewCat = '';
   let shown = 0;
@@ -833,10 +949,14 @@ function renderPlaylist(){
     const sc = catById(catKey(s));
     const li = el('li', i === cur ? 'act' : '');
     const main = el('button', 'plmain');
-    const tx = el('span', 'pltx'); tx.append(el('span', 'plt', s.title), el('span', 'pls', (catOf(s) ? sc.name + ' · ' : '') + (s.lrc && s.lrc.trim() ? 'Có lời' : 'Chưa có lời') + (s.dur ? ' · ' + fmt(s.dur) : '')));
+    const tx = el('span', 'pltx'); tx.append(el('span', 'plt', s.title), el('span', 'pls', (catOf(s) ? sc.name + ' · ' : '') + (s.lrc && s.lrc.trim() ? 'Có lời' : 'Chưa có lời') + (s.dur ? ' · ' + fmt(s.dur) : '') + (s.off ? ' · Đã tải' : !navigator.onLine && !onDevice(s) ? ' · Cần có mạng' : '')));
     const num = el('span', 'pln'); if (i === cur) num.innerHTML = '<span class="eq"><i></i><i></i><i></i></span>'; else num.textContent = String(viewCat ? shown : i + 1);
     main.append(num, tx);
-    main.onclick = () => { loadSong(i, true); $('plDlg').close(); };
+    main.onclick = () => {
+      const into = viewCat && viewCat !== scope; if (into) setScope(viewCat); // chọn bài khi đang xem một thể loại → ở lại thể loại đó
+      loadSong(i, true); $('plDlg').close();
+      if (into) flash((repeat === 'all' ? 'Đang lặp lại thể loại: ' : 'Đang nghe thể loại: ') + catById(scope).name);
+    };
     const on = queue.includes(s);
     const bq = el('button', 'plact' + (on ? ' qon' : '')); bq.innerHTML = on ? IQ_ON : IQ; bq.title = on ? 'Bỏ khỏi danh sách chờ' : 'Thêm vào danh sách chờ (phát ngay sau bài đang nghe)';
     bq.setAttribute('aria-label', bq.title); bq.setAttribute('aria-pressed', on);
@@ -860,9 +980,10 @@ let lrcTarget = -1;
 function loadSong(i, auto, fromSeq){
   const s = playlist[i]; if (!s) return;
   cur = i; syncMode = false; $('syncbar').hidden = true;
+  if (!scope || catKey(s) === scope) lastIn = s;
   if (shuffle && !fromSeq) sOrder = [];
   audio.src = s.url; audio.loop = repeat === 'one';
-  audio.onerror = () => { $('status').textContent = 'Không tìm thấy ' + s.name + ' – kiểm tra tên file và thư mục'; };
+  audio.onerror = () => { $('status').textContent = !navigator.onLine && !onDevice(s) ? 'Đang mất mạng, bài này chưa được lưu offline' : 'Không tìm thấy ' + s.name + ' – kiểm tra tên file và thư mục'; };
   document.querySelector('h1').textContent = s.title;
   $('status').textContent = statusText();
   if ((s.lrc || '').trim()) loadText(s.lrc);
@@ -957,7 +1078,7 @@ if ('mediaSession' in navigator){
 }
 
 $('prev').innerHTML = IC.prev; $('next').innerHTML = IC.next; $('shuf').innerHTML = IC.shuf; $('plClose').innerHTML = IC.x;
-audio.onloadedmetadata = () => { if (cur >= 0 && playlist[cur] && isFinite(audio.duration)) playlist[cur].dur = audio.duration; tick(true); };
+audio.onloadedmetadata = () => { if (cur >= 0 && playlist[cur] && isFinite(audio.duration)) { playlist[cur].dur = audio.duration; keepDur(playlist[cur]); } tick(true); };
 let savedRep = 'all'; try{ const v = localStorage.getItem('lve-rmode'); if (RMODE[v]) savedRep = v; }catch(e){}
 setRepeat(savedRep, false);
 let savedShuf = false; try{ savedShuf = localStorage.getItem('lve-shuffle') === '1'; }catch(e){}
@@ -983,7 +1104,8 @@ const DB = {
 };
 function persistSong(it, file){
   try{
-    DB.run('readwrite', st => st.add({name: it.name, title: it.title, blob: file})).then(id => { it.id = id; }).catch(() => {});
+    DB.run('readwrite', st => st.add({name: it.name, title: it.title, blob: file})).then(id => { it.id = id; it.saving = false; offChanged(); }).catch(() => { it.saving = false; offChanged(); plmsg('Không lưu được “' + it.title + '” vào máy (có thể hết dung lượng). Bài này sẽ mất khi đóng trang.'); });
+    it.saving = true;
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   }catch(e){}
 }
@@ -994,11 +1116,13 @@ async function restoreLibrary(){
   try{ const r = await fetch('library.json', {cache: 'no-cache'}); if (r.ok){ const j = await r.json(); built = (j.songs || []).filter(c => c.file); builtPh = (j.photos || []).filter(c => c.file); if (Array.isArray(j.cats)) libCats = j.cats.filter(x => x && x.id && x.name); } }catch(e){}
   built.forEach(c => playlist.push({name: c.file, title: c.title || c.file.replace(/\.[^.]+$/, ''), url: 'songs/' + c.file.split('/').map(encodeURIComponent).join('/'), lrc: getLrc(c.file) || c.lrc || '', cat: c.cat || ''}));
   try{ if (libCats.length && localStorage.getItem('lve-catlist') === null) cats = libCats.map((c, k) => ({id: c.id, name: c.name, color: c.color || PAL[k % PAL.length]})); }catch(e){}
+  await attachOffline();
   let recs = []; try{ recs = (await DB.run('readonly', st => st.getAll())) || []; }catch(e){}
+  recs.forEach(r => { const x = playlist.find(x => x.name === r.name); if (x && !x.blob && !x.off) Object.assign(x, {id: r.id, url: URL.createObjectURL(r.blob), blob: true}); }); // bài có sẵn mà máy này đã có → dùng bản trong máy, khỏi tải lại
   recs.forEach(r => { if (!playlist.some(x => x.name === r.name)) playlist.push({id: r.id, name: r.name, title: r.title, url: URL.createObjectURL(r.blob), blob: true, lrc: getLrc(r.name)}); });
   applyOrder();
   ensureScope();
-  if (playlist.length && cur < 0) loadSong(Math.max(0, playlist.indexOf(scoped()[0])), false); else renderPlaylist();
+  if (playlist.length && cur < 0) loadSong(Math.max(0, playlist.indexOf(playable(scoped())[0])), false); else renderPlaylist();
   builtPh.forEach(c => photos.push({name: c.file, url: 'photos/' + c.file.split('/').map(encodeURIComponent).join('/'), builtin: true}));
   let prs = []; try{ prs = (await DB.run('readonly', st => st.getAll(), 'photos')) || []; }catch(e){}
   prs.forEach(r => { if (!photos.some(x => x.name === r.name)) photos.push({id: r.id, name: r.name, url: URL.createObjectURL(r.blob), blob: true}); });
@@ -1107,7 +1231,109 @@ $('dlLrc').onclick = () => {
   const t = $('ta').value; if (!t.trim()) return;
   saveBlob(new Blob([t], {type: 'text/plain;charset=utf-8'}), ((cur >= 0 && playlist[cur].title) || 'loi-bai-hat') + '.lrc');
 };
-if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => offChanged()).catch(() => { swFail = true; offChanged(); });
+
+// ---------- Nghe offline ----------
+// Bài có sẵn của trang (thư mục songs): bấm “Tải … bài về máy” để lưu vào MEDIA, sau đó sw.js phát thẳng từ máy (địa chỉ có đuôi ?luu=1).
+// Bài bạn tự thêm: đã nằm sẵn trong máy (IndexedDB). Trang web, library.json và ảnh do sw.js lưu.
+const MEDIA = 'lve-media-v1'; // trùng tên với MEDIA trong sw.js
+function isWeb(){ return /^https?:/.test(location.protocol); }
+function onDevice(s){ return !isWeb() || s.id != null || !!s.off || !!s.saving; }
+// Khi mất mạng: bỏ qua các bài chưa lưu, để vòng lặp không bị đứng lại giữa chừng.
+function playable(list){ if (navigator.onLine) return list; const ok = list.filter(onDevice); return ok.length ? ok : list; }
+const absUrl = u => new URL(u, document.baseURI).href;
+function markSaved(s){ s.net = s.url; s.url += '?luu=1'; s.off = true; }
+async function attachOffline(){ // đánh dấu các bài đã tải từ lần trước
+  if (!isWeb() || !('caches' in window)) return;
+  try{
+    if (!(await caches.has(MEDIA))) return;
+    const c = await caches.open(MEDIA), have = (await c.keys()).map(r => r.url), lib = playlist.filter(s => !s.blob), want = new Set(lib.map(s => absUrl(s.net || s.url)));
+    lib.forEach(s => { if (!s.off && have.includes(absUrl(s.url))) markSaved(s); });
+    if (lib.length) for (const u of have) if (!want.has(u)) await c.delete(u); // bài đã bỏ khỏi library.json thì dọn luôn
+    if (cur >= 0 && playlist[cur].off && audio.paused) audio.src = playlist[cur].url;
+  }catch(e){}
+}
+let job = null, offPick = ''; // job: lượt tải đang chạy; offPick: thể loại muốn tải ('' = tất cả)
+const needOf = id => isWeb() ? playlist.filter(s => !onDevice(s) && (!id || catKey(s) === id)) : [];
+async function downloadPicked(){
+  const todo = needOf(offPick); if (job || !todo.length || !('caches' in window)) return;
+  const j = job = {ok: 0, bad: 0, total: todo.length, stop: false, full: false, ac: new AbortController()}; let k = 0; renderOff(); offPill();
+  try{
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    const c = await caches.open(MEDIA);
+    const work = async () => {
+      while (k < todo.length && !j.stop && !j.full){
+        const s = todo[k++];
+        try{
+          const r = await fetch(s.url, {signal: j.ac.signal});
+          if (r.status !== 200 || /text\/html/.test(r.headers.get('content-type') || '')) throw new Error('http');
+          await c.put(s.url, r); markSaved(s); j.ok++;
+        }catch(e){ if (j.stop) break; j.bad++; if (e && e.name === 'QuotaExceededError') j.full = true; }
+        renderOff(); offPill();
+      }
+    };
+    await Promise.all([work(), work(), work()]);
+  }catch(e){ j.bad = j.bad || 1; }
+  job = null; if (!dragging) renderPlaylist(); await renderOff();
+  $('offNote').textContent = j.full ? 'Máy hết dung lượng nên chỉ lưu được ' + j.ok + ' bài.' : j.stop ? 'Đã dừng. ' + j.ok + ' bài vừa tải vẫn được giữ, bấm tải để làm tiếp.' : j.bad ? 'Đã lưu ' + j.ok + ' bài, ' + j.bad + ' bài bị lỗi. Kiểm tra mạng rồi bấm tải lại.' : 'Đã lưu xong ' + j.ok + ' bài. Giờ tắt mạng vẫn nghe được.';
+}
+async function deleteDownloads(){
+  if (!confirm('Xóa các bài đã tải về để giải phóng bộ nhớ? Nhạc bạn tự thêm vẫn được giữ nguyên.')) return;
+  try{ await caches.delete(MEDIA); }catch(e){}
+  playlist.forEach(s => { if (s.off){ s.url = s.net; s.off = false; } });
+  renderPlaylist(); renderOff();
+}
+async function shellSaved(){
+  try{ for (const k of await caches.keys()) if (+(k.match(/^lve-v(\d+)$/) || [])[1] >= 15 && await (await caches.open(k)).match('./index.html')) return true; }catch(e){}
+  return false;
+}
+function offPill(){
+  const b = $('offBtn'), net = navigator.onLine, q = scoped(), all = q.length > 0 && q.every(onDevice) && (!isWeb() || shellOk);
+  b.innerHTML = net ? (all ? IC.offok : IC.down) : IC.nonet; b.appendChild(el('span', '', job ? 'Đang tải ' + (job.ok + job.bad) + '/' + job.total : net ? 'Offline' : 'Đang offline'));
+  b.classList.toggle('on', all); b.title = all ? 'Đã sẵn sàng nghe khi không có mạng' : 'Nghe nhạc khi không có mạng';
+}
+async function offChanged(){ if (isWeb()) shellOk = await shellSaved(); offPill(); if ($('offDlg').open) renderOff(); if ($('plDlg').open && !dragging) renderPlaylist(); }
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const sizeTxt = n => n >= 1073741824 ? (n / 1073741824).toFixed(1).replace('.', ',') + ' GB' : Math.max(1, Math.round(n / 1048576)) + ' MB';
+async function renderOff(){
+  if (isWeb()) shellOk = await shellSaved();
+  let est = null, kept = true;
+  try{ est = await navigator.storage.estimate(); kept = await navigator.storage.persisted(); }catch(e){}
+  const body = $('offBody'), have = playlist.filter(onDevice).length; body.innerHTML = '';
+  const row = (st, t, d) => { const r = el('div', 'offrow ' + st), x = el('div'); x.append(el('b', '', t), el('span', '', d)); r.append(el('i', '', st === 'ok' ? '✓' : '!'), x); body.appendChild(r); };
+  if (!isWeb()) row('ok', 'Trang web', 'Bạn đang mở thẳng file trên máy nên không cần mạng.');
+  else if (shellOk) row('ok', 'Trang web', 'Đã lưu trên máy, mất mạng vẫn mở được.');
+  else row('warn', 'Trang web', swFail || !('serviceWorker' in navigator) ? 'Chưa lưu được. Cần đặt file sw.js cạnh index.html và mở trang bằng địa chỉ https.' : 'Đang lưu… Nếu chờ mãi không xong, hãy tải lại trang.');
+  if (!playlist.length) row('warn', 'Nhạc', 'Chưa có bài nào. Vào Danh sách rồi bấm “+ Thêm bài”, bài được lưu luôn vào máy.');
+  else row(have === playlist.length ? 'ok' : 'warn', 'Nhạc', have + '/' + playlist.length + ' bài nghe được khi mất mạng' + (est && est.usage ? ' (trang đang dùng ' + sizeTxt(est.usage) + ')' : '') + '.');
+  // chọn phần muốn tải
+  const box = $('offPick'), left = needOf(''), n = {}; box.innerHTML = ''; left.forEach(s => { const k = catKey(s); n[k] = (n[k] || 0) + 1; });
+  if (offPick && !n[offPick] && !job) offPick = '';
+  $('offPickH').hidden = box.hidden = !left.length;
+  [{id: '', name: 'Tất cả', n: left.length}, ...cats, catById('_none')].forEach(x => {
+    const cnt = x.id ? n[x.id] : x.n; if (!cnt) return;
+    const b = el('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', x.id === offPick); b.disabled = !!job;
+    if (x.id) b.appendChild(dot(x)); b.append(document.createTextNode(x.name), el('em', '', String(cnt))); b.onclick = () => { offPick = x.id; renderOff(); }; box.appendChild(b);
+  });
+  const d = $('offDown'), pick = needOf(offPick).length; d.hidden = !pick && !job; d.disabled = !!job || !navigator.onLine; d.textContent = job ? 'Đang tải ' + (job.ok + job.bad) + '/' + job.total + '…' : 'Tải ' + pick + ' bài về máy';
+  $('offStop').hidden = !job; $('offInst').hidden = !instEvt; $('offDel').hidden = !!job || !playlist.some(s => s.off);
+  $('offNote').textContent = isIOS && !isApp() && isWeb()
+    ? 'iPhone/iPad: bấm nút Chia sẻ → “Thêm vào MH chính”, rồi mở từ biểu tượng đó và tải nhạc trong ấy. Ứng dụng ngoài màn hình chính có bộ nhớ riêng, còn nhạc lưu trong Safari có thể bị xóa sau 7 ngày không mở.'
+    : left.length ? 'Nhạc khá nặng nên hãy dùng Wi-Fi khi tải. Có thể đóng hộp này và nghe tiếp trong lúc tải, nhưng đừng đóng trang.'
+    : !kept && isWeb() ? 'Khi máy gần đầy, trình duyệt có thể tự xóa nhạc đã lưu. Nên cài thành ứng dụng, hoặc bấm “Xuất sao lưu” trong Danh sách để giữ một bản.'
+    : 'Tắt mạng rồi mở lại trang để thử. Các bài đã lưu, lời và thể loại đều dùng được.';
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEvt = e; if ($('offDlg').open) renderOff(); });
+addEventListener('appinstalled', () => { instEvt = null; if ($('offDlg').open) renderOff(); });
+addEventListener('offline', () => { offChanged(); flash('Mất mạng, vẫn nghe được các bài đã lưu'); });
+addEventListener('online', () => offChanged());
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('controllerchange', () => offChanged()); // sw.js mới vừa thay bản cũ
+$('offBtn').onclick = () => { if (!job) offPick = scope; renderOff(); $('offDlg').showModal(); };
+$('offClose').innerHTML = IC.x; $('offClose').onclick = () => $('offDlg').close();
+$('offDlg').addEventListener('click', e => { if (e.target === $('offDlg')) $('offDlg').close(); });
+$('offDown').onclick = downloadPicked; $('offStop').onclick = () => { if (job){ job.stop = true; job.ac.abort(); } }; $('offDel').onclick = deleteDownloads;
+$('offInst').onclick = async () => { const p = instEvt; if (!p) return; p.prompt(); try{ await p.userChoice; }catch(e){} instEvt = null; renderOff(); };
 
 // ---------- Hiệu ứng tim hồng mỗi khi sang câu mới ----------
 const FXCH = ['♥', '♥', '♡', '✦', '✿', '♥'], FXCOL = ['#ff6fb1', '#ff8ad0', '#ffa6d9', '#ff4f9a', '#ffd1ea'];
@@ -1285,7 +1511,8 @@ const BGS = [
   ['Cực quang', '#2ee6a8', '#120b3d'], ['Xanh ngọc', '#1fa7b8', '#031a22'], ['Lam ngọc', '#06b6d4', '#1e1b4b'], ['Biển đêm', '#00a8e8', '#0a1a4a'],
   ['Băng giá', '#8fd3ff', '#0a2a4a'], ['Xanh dương', '#1f6fd1', '#03112b'], ['Xanh navy', '#26408f', '#030818'], ['Thiên hà', '#6d28d9', '#0b1d51'],
   ['Tím than', '#5b21b6', '#020617'], ['Oải hương', '#a78bfa', '#1e1245'], ['Kẹo ngọt', '#7dd3fc', '#3b1a6e'], ['Tinh vân', '#ec4899', '#1e3a8a'],
-  ['Mận chín', '#8e2c6f', '#1a0516'], ['Cà phê', '#8b5e3c', '#140a05'], ['Xám khói', '#6b7280', '#111827'], ['Than chì', '#4b5563', '#07080c'], ['Đen thuần', '#1a1a1a', '#000000']
+  ['Mận chín', '#8e2c6f', '#1a0516'], ['Cà phê', '#8b5e3c', '#140a05'], ['Xám khói', '#6b7280', '#111827'], ['Than chì', '#4b5563', '#07080c'], ['Đen thuần', '#1a1a1a', '#000000'],
+  ['Đêm tuyết', '#2b5c94', '#050d20'], ['Đỏ Noel', '#a3182b', '#16060a'], ['Xanh thông', '#1d6b46', '#04120c']
 ];
 const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mixHex = (a, b, t) => { const x = hx(a), y = hx(b); return '#' + x.map((v, i) => Math.round(v * (1 - t) + y[i] * t).toString(16).padStart(2, '0')).join(''); };
@@ -1347,7 +1574,8 @@ const TXT = [
   ['Vàng', '#ffd84d'], ['Vàng kim', '#f5c542'], ['Kem', '#fff1c9'], ['Chanh', '#d4ff5a'], ['Xanh lá', '#5dff9a'], ['Ngọc', '#4ff0d4'],
   ['Xanh lơ', '#5ee7ff'], ['Xanh dương', '#6aa8ff'], ['Tím', '#a78bff'], ['Oải hương', '#c9b3ff'],
   ['Cầu vồng', ['#ff5a5f', '#ffd84d', '#5dff9a', '#5ee7ff', '#a78bff', '#ff8ad0']], ['Hồng – tím', ['#ff8ad0', '#a78bff']],
-  ['Hoàng hôn', ['#ffd84d', '#ff5a5f', '#a78bff']], ['Biển', ['#5ee7ff', '#6aa8ff', '#a78bff']], ['Kẹo ngọt', ['#ff8ad0', '#5ee7ff']], ['Bạc hà – vàng', ['#5dff9a', '#ffd84d']]
+  ['Hoàng hôn', ['#ffd84d', '#ff5a5f', '#a78bff']], ['Biển', ['#5ee7ff', '#6aa8ff', '#a78bff']], ['Kẹo ngọt', ['#ff8ad0', '#5ee7ff']], ['Bạc hà – vàng', ['#5dff9a', '#ffd84d']],
+  ['Giáng sinh', ['#ff6b6f', '#fff1c9', '#5dff9a']]
 ];
 const FXS = [['none', 'Không'], ['zoom', 'Phóng to'], ['bounce', 'Nảy'], ['slide', 'Trượt lên'], ['fade', 'Mờ hiện'], ['shake', 'Rung nhịp'], ['glow', 'Phát sáng'], ['beat', 'Nhịp tim']];
 let txtSel = {i: 0}, fxName = 'zoom'; // txtSel: {i: chỉ số trong TXT} hoặc {c: '#hex'} khi chọn màu riêng
@@ -1374,7 +1602,7 @@ function setGlow(v, save){
   if (save){ try{ localStorage.setItem('lve-glow', v ? '1' : '0'); }catch(e){} }
 }
 function setTab(t){
-  $('pBg').hidden = t !== 'bg'; $('pTxt').hidden = t !== 'txt';
+  $('pBg').hidden = t !== 'bg'; $('pTxt').hidden = t !== 'txt'; $('pXm').hidden = t !== 'xm';
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
   if (t === 'txt') replayPrev();
 }
@@ -1396,6 +1624,178 @@ function setTab(t){
   $('fxPrev').onclick = replayPrev;
   document.querySelectorAll('.tabs button').forEach(b => { b.onclick = () => setTab(b.dataset.t); });
   setTab('bg');
+})();
+
+// ---------- Giáng sinh: tuyết rơi, dây đèn, xe tuần lộc, mũ Noel, bông tuyết khi sang câu ----------
+const XMCH = ['❄\uFE0E', '❅', '❆', '✦'], XMCOL = ['#ffffff', '#d6efff', '#a9dcff', '#ffe9a8'];
+function xmasBurst(elm){ // chạy thêm bên cạnh hiệu ứng tim, không thay thế
+  if (!xm.on || !xm.burst || REDUCE || !elm || !elm.getBoundingClientRect) return;
+  const r = elm.getBoundingClientRect(); if (!r.width) return;
+  const n = innerWidth < 600 ? 6 : 9, layer = $('fx');
+  for (let i = 0; i < n; i++){
+    const p = document.createElement('span'); p.className = 'fxp'; p.textContent = XMCH[i % XMCH.length];
+    p.style.left = (r.left + Math.random() * Math.min(r.width, 760)) + 'px'; p.style.top = (r.top + r.height * Math.random() * .5) + 'px';
+    p.style.fontSize = (11 + Math.random() * 13) + 'px'; p.style.color = XMCOL[i % XMCOL.length]; layer.appendChild(p);
+    const dx = (Math.random() - .5) * 90, dy = 70 + Math.random() * 110, rot = (Math.random() - .5) * 260;
+    p.animate([
+      {transform: 'translate(-50%,-50%) scale(.3)', opacity: 0},
+      {transform: 'translate(calc(-50% + ' + dx + 'px),calc(-50% + ' + dy * .3 + 'px)) scale(1) rotate(' + rot * .3 + 'deg)', opacity: .95, offset: .3},
+      {transform: 'translate(calc(-50% + ' + dx * .3 + 'px),calc(-50% + ' + dy + 'px)) scale(.8) rotate(' + rot + 'deg)', opacity: 0}
+    ], {duration: 1900 + Math.random() * 1100, delay: Math.random() * 250, easing: 'ease-out', fill: 'both'}).onfinish = () => p.remove();
+  }
+}
+(function(){
+  const cv = $('xmas'), g = cv.getContext('2d'), D = Math.min(window.devicePixelRatio || 1, 2), TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a);
+  const COL = ['#ff4b55', '#ffc83d', '#3ddc84', '#4db8ff', '#ff7ad1'], AMT = [['Ít', .5], ['Vừa', 1], ['Nhiều', 2]];
+  let W = 0, H = 0, flakes = [], bulbs = [], wire = null, trail = [], fly = null, nextFly = 5000, last = 0, running = false, wind = 0, pace = 1;
+  try{ const j = JSON.parse(localStorage.getItem('lve-xmas') || 'null'); if (j) Object.keys(xm).forEach(k => { if (typeof j[k] === typeof xm[k]) xm[k] = j[k]; }); }catch(e){}
+
+  // ---- hình vẽ sẵn để chạy nhẹ máy ----
+  const sprite = (sz, f) => { const c = document.createElement('canvas'); c.width = c.height = sz; f(c.getContext('2d'), sz / 2); return c; };
+  const DOT = sprite(32, (c, h) => { const q = c.createRadialGradient(h, h, 0, h, h, h); q.addColorStop(0, '#fff'); q.addColorStop(.45, 'rgba(255,255,255,.85)'); q.addColorStop(1, 'rgba(225,240,255,0)'); c.fillStyle = q; c.fillRect(0, 0, 32, 32); });
+  const CRYS = [[.5, .3], [.38, .62, .24]].map(br => sprite(64, (c, h) => {
+    c.translate(h, h); c.strokeStyle = '#eef8ff'; c.lineWidth = 3.4; c.lineCap = 'round';
+    for (let k = 0; k < 6; k++){
+      c.rotate(TAU / 6); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -28);
+      br.forEach(b => { const y = -28 * (1 - b * .75), l = 6 + b * 9; c.moveTo(0, y); c.lineTo(-l * .75, y - l * .7); c.moveTo(0, y); c.lineTo(l * .75, y - l * .7); }); c.stroke();
+    }
+  }));
+  const GLOW = COL.map(k => sprite(64, (c, h) => { const q = c.createRadialGradient(h, h, 0, h, h, h); q.addColorStop(0, rgba(k, .75)); q.addColorStop(.35, rgba(k, .28)); q.addColorStop(1, rgba(k, 0)); c.fillStyle = q; c.fillRect(0, 0, 64, 64); }));
+
+  // ---- tuyết ----
+  const mkFlake = any => {
+    const z = Math.pow(Math.random(), 1.5), cr = Math.random() < .16;
+    return {x: rnd(0, W), y: any ? rnd(-20 * D, H) : rnd(-40 * D, -8 * D), z, cr: cr ? 1 + (Math.random() * CRYS.length | 0) : 0, r: (cr ? 5 + z * 6 : 1.3 + z * 3) * D, v: (20 + z * 46) * D, sw: rnd(8, 24) * D, f: rnd(.3, .9), p: rnd(0, TAU), rot: rnd(0, TAU), vr: rnd(-.7, .7), al: .35 + z * .5};
+  };
+  const want = () => xm.snow ? Math.round(Math.max(38, Math.min(190, innerWidth * innerHeight / 7600)) * xm.amt) : 0;
+  function drawSnow(t, dt){
+    wind += ((Math.sin(t / 7000) * 14 + Math.sin(t / 2900) * 6) * D - wind) * Math.min(1, dt);
+    for (const o of flakes){
+      o.y += o.v * dt * pace; o.x += (wind * (.4 + o.z) + Math.cos(t / 1000 * o.f + o.p) * o.sw * .6) * dt; o.rot += o.vr * dt;
+      if (o.y > H + 14 * D) Object.assign(o, mkFlake(false));
+      if (o.x < -14 * D) o.x = W + 13 * D; else if (o.x > W + 14 * D) o.x = -13 * D;
+      g.globalAlpha = o.al;
+      if (o.cr){ g.save(); g.translate(o.x, o.y); g.rotate(o.rot); g.drawImage(CRYS[o.cr - 1], -o.r, -o.r, o.r * 2, o.r * 2); g.restore(); }
+      else g.drawImage(DOT, o.x - o.r, o.y - o.r, o.r * 2, o.r * 2);
+    }
+    g.globalAlpha = 1;
+  }
+
+  // ---- dây đèn ----
+  function layLights(){
+    bulbs = []; wire = new Path2D();
+    const top = document.querySelector('header').getBoundingClientRect().top * D - 1 * D, low = innerHeight < 520, sag = (low ? 8 : 15) * D, n = Math.max(2, Math.round(innerWidth / 175)), seg = W / n;
+    const at = (k, u) => [(k + u) * seg, top + 2 * D + sag * 4 * u * (1 - u)];
+    wire.moveTo(0, top + 2 * D);
+    for (let k = 0; k < n; k++){
+      for (let u = .05; u <= 1.001; u += .05) wire.lineTo(...at(k, u));
+      [.1, .3, .5, .7, .9].forEach(u => { const [x, y] = at(k, u); bulbs.push({x, y, a: (.5 - u) * .5, c: bulbs.length % COL.length, s: low ? .8 : 1, p: rnd(0, TAU)}); });
+    }
+  }
+  function drawLights(t){
+    const play = document.body.classList.contains('playing');
+    g.strokeStyle = 'rgba(38,92,62,.95)'; g.lineWidth = 1.6 * D; g.stroke(wire);
+    bulbs.forEach((b, i) => {
+      // đang phát nhạc: đèn chạy đuổi; tạm dừng: thở chậm
+      const k = REDUCE ? .85 : play ? .22 + .78 * Math.pow(.5 + .5 * Math.sin(t / 210 - i * 1.25), 1.6) : .4 + .5 * (.5 + .5 * Math.sin(t / 1100 + b.p)), s = b.s * D;
+      g.save(); g.translate(b.x, b.y); g.rotate(b.a);
+      g.globalAlpha = k; g.drawImage(GLOW[b.c], -17 * s, -10 * s, 34 * s, 34 * s);
+      g.globalAlpha = 1; g.fillStyle = '#2b6b48'; g.fillRect(-1.9 * s, -.6 * s, 3.8 * s, 3.4 * s);
+      g.globalAlpha = .42 + .58 * k; g.fillStyle = COL[b.c]; g.beginPath(); g.moveTo(-2 * s, 2.6 * s); g.bezierCurveTo(-5 * s, 6 * s, -3.4 * s, 10.6 * s, 0, 12.4 * s); g.bezierCurveTo(3.4 * s, 10.6 * s, 5 * s, 6 * s, 2 * s, 2.6 * s); g.fill();
+      g.globalAlpha = .75 * k; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(-1.1 * s, 6 * s, .8 * s, 1.9 * s, .15, 0, TAU); g.fill();
+      g.restore();
+    });
+  }
+
+  // ---- ông già Noel & tuần lộc ----
+  const line = (c, w, ...p) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.stroke(); };
+  const oval = (c, x, y, a, b, r = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, r, 0, TAU); g.fill(); };
+  function deer(x, y, ph, nose){
+    g.save(); g.translate(x, y); g.lineCap = g.lineJoin = 'round';
+    const s = Math.sin(ph), leg = (hx, sw, c) => { const kx = hx + sw * 4.5, fx = kx + sw * 3.5 - 1.6; line(c, 1.9, hx, 2.5, kx, 8, fx, 13.5); };
+    leg(6.5, .9 + s * .7, '#7d5230'); leg(-7.5, -.9 - s * .7, '#7d5230');
+    oval('#f3e6d3', -11.6, -2.6, 2.6, 1.7, -.6);
+    oval('#b98453', 0, 0, 11, 5.1, -.08); oval('#d3a677', .5, 2.4, 7.5, 2.2, -.06);
+    leg(8, .8 - s * .8, '#a8734a'); leg(-6.5, -.8 + s * .8, '#a8734a');
+    line('#b98453', 5.4, 8.2, -1.6, 13.2, -9.4);
+    line('#e9cfa4', 1.2, 13.4, -13, 11, -18, 12, -23); line('#e9cfa4', 1.1, 11.2, -17.4, 7.6, -20.4); line('#e9cfa4', 1.1, 11.3, -19.6, 14.6, -22);
+    line('#e9cfa4', 1.2, 14.6, -13.2, 15.4, -18.4, 18.4, -22); line('#e9cfa4', 1.1, 15.2, -17, 18.8, -18.6);
+    oval('#b98453', 11.6, -13, 2.7, 1.2, -.5); oval('#b98453', 16.4, -11.2, 5, 3, .32); oval('#2a1a10', 15.6, -12.2, .8, .8);
+    line('#e02d40', 2, 9, -5.6, 13.2, -3.2); oval('#ffd257', 12.6, -2.4, 1.3, 1.3);
+    if (nose){ g.globalAlpha = .85; g.drawImage(GLOW[0], 21 - 9, -9.6 - 9, 18, 18); g.globalAlpha = 1; oval('#ff3b46', 21, -9.6, 1.9, 1.9); } else oval('#3b2415', 21, -9.6, 1.2, 1.1);
+    g.restore();
+  }
+  function sleigh(x, y){
+    g.save(); g.translate(x, y); g.lineCap = g.lineJoin = 'round';
+    line('#ffd257', 1.7, -14, 9, -14, 14); line('#ffd257', 1.7, 8, 9, 8, 14);
+    g.strokeStyle = '#ffd257'; g.lineWidth = 2.1; g.beginPath(); g.moveTo(-24, 14); g.lineTo(15, 14); g.bezierCurveTo(24, 14, 27, 6, 21, 4); g.stroke();
+    // túi quà
+    oval('#8a5a34', -13, -11, 9.4, 10); oval('#a87446', -14.5, -12.5, 6.4, 7);
+    g.fillStyle = '#3ddc84'; g.fillRect(-20, -24, 7, 7); g.fillStyle = '#fff'; g.fillRect(-17.2, -24, 1.4, 7); g.fillStyle = '#4db8ff'; g.fillRect(-11.6, -25.5, 6, 6); g.fillStyle = '#ffd257'; g.fillRect(-9.2, -25.5, 1.2, 6);
+    // ông già Noel
+    oval('#dc2338', 2.5, -7, 7, 8.6); line('#dc2338', 4, 4, -10, 11.5, -8.5); oval('#fff', 12.4, -8.3, 1.7, 1.9);
+    oval('#f6c9a6', 4.2, -17.6, 4.2, 4.3); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(.6, -17.4); g.quadraticCurveTo(1, -8.6, 6.4, -9.2); g.quadraticCurveTo(9.6, -11.4, 8.2, -16.4); g.quadraticCurveTo(4.6, -13.8, .6, -17.4); g.fill();
+    g.fillStyle = '#dc2338'; g.beginPath(); g.moveTo(-.4, -20); g.quadraticCurveTo(1, -28.5, -6.4, -25.6); g.quadraticCurveTo(1.5, -32, 8.2, -20.4); g.fill();
+    oval('#fff', -6.6, -25, 1.9, 1.9); line('#fff', 2.4, -.2, -20.2, 8.2, -20.6); oval('#2a1a10', 6.2, -18, .6, .7);
+    // thân xe
+    g.fillStyle = '#c81e33'; g.beginPath(); g.moveTo(-25, -13); g.bezierCurveTo(-21, -13, -20, -4, -11, -3); g.lineTo(8, -3); g.bezierCurveTo(14, -3, 15, -9, 20, -9.5); g.bezierCurveTo(24, -9.5, 23, -3.5, 20, -1); g.bezierCurveTo(16, 8, 12, 10, 4, 10); g.lineTo(-13, 10); g.bezierCurveTo(-23, 10, -26, -1, -25, -13); g.fill();
+    g.strokeStyle = '#ffd257'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-25, -13); g.bezierCurveTo(-21, -13, -20, -4, -11, -3); g.lineTo(8, -3); g.bezierCurveTo(14, -3, 15, -9, 20, -9.5); g.stroke();
+    oval('#ffd257', -4, 3.6, 1.5, 1.5); oval('#ffd257', -12, 3.6, 1.2, 1.2); oval('#ffd257', 4, 3.6, 1.2, 1.2);
+    g.restore();
+  }
+  function launch(t){ fly = {t0: t, d: 15000, dir: Math.random() < .5 ? 1 : -1, y: rnd(.24, .4), k: Math.max(.72, Math.min(1.25, innerWidth / 1050)) * D}; }
+  function drawFly(t, dt){
+    if (!fly && t > nextFly && xm.sleigh) launch(t);
+    if (fly){
+      const p = (t - fly.t0) / fly.d, len = 175 * fly.k, x0 = -len + p * (W + len * 2), x = fly.dir > 0 ? x0 : W - x0;
+      const yy = q => H * (fly.y - .11 * Math.sin(q * Math.PI)) + Math.sin(q * 16) * 5 * D, y = yy(p), slope = Math.atan2(yy(p + .01) - y, (W + len * 2) * .01);
+      if (p >= 1){ fly = null; nextFly = t + rnd(38000, 70000); }
+      else {
+        const ph = t / 120, bob = i => Math.sin(t / 260 - i * .9) * 2.4;
+        g.save(); g.translate(x, y); g.scale(fly.k * fly.dir, fly.k); g.rotate(slope);
+        g.strokeStyle = 'rgba(255,226,150,.8)'; g.lineWidth = .9; g.beginPath(); g.moveTo(-47.6, -8.3 + bob(0));
+        [1, 2, 3].forEach(i => g.lineTo(-28 + i * 32 + 11, -4 + bob(i))); g.stroke();
+        sleigh(-60, bob(0)); deer(4, bob(1), ph, false); deer(36, bob(2), ph + 2, false); deer(68, bob(3), ph + 4, true);
+        g.restore();
+        if (Math.random() < dt * 42) trail.push({x: x - fly.dir * 84 * fly.k, y: y + rnd(-4, 14) * fly.k, vx: -fly.dir * rnd(2, 18) * D, vy: rnd(6, 26) * D, r: rnd(.8, 2.1) * D, l: 1, c: Math.random() < .7 ? '#ffe08a' : '#ffffff'});
+      }
+    }
+    trail = trail.filter(o => (o.l -= dt * .55) > 0);
+    for (const o of trail){ o.x += o.vx * dt; o.y += o.vy * dt; g.globalAlpha = o.l * (.55 + .45 * Math.sin(t / 70 + o.x)); oval(o.c, o.x, o.y, o.r, o.r); }
+    g.globalAlpha = 1;
+  }
+
+  // ---- vòng vẽ ----
+  function frame(t){
+    g.clearRect(0, 0, W, H);
+    if (!xm.on){ running = false; return; }
+    const dt = REDUCE ? 0 : Math.min(.05, (t - last) / 1000 || .016); last = t;
+    pace += ((document.body.classList.contains('playing') ? 1.35 : 1) - pace) * Math.min(1, dt * 1.5);
+    if (!REDUCE) drawFly(t, dt);
+    if (xm.snow) drawSnow(t, dt);
+    if (xm.lights) drawLights(t);
+    if (REDUCE){ running = false; return; } // máy bật “giảm chuyển động”: chỉ vẽ cảnh tĩnh
+    requestAnimationFrame(frame);
+  }
+  const kick = () => { if (running) return; running = true; last = performance.now(); requestAnimationFrame(frame); };
+  function fill(){ const n = want(); while (flakes.length < n) flakes.push(mkFlake(true)); flakes.length = n; }
+  function resize(){ W = cv.width = Math.round(innerWidth * D); H = cv.height = Math.round(innerHeight * D); flakes = []; fill(); layLights(); kick(); }
+  function apply(save){
+    ['lights', 'hat', 'snow'].forEach(k => root.classList.toggle('xm-' + k, xm.on && xm[k]));
+    document.querySelectorAll('#pXm .switch').forEach(b => b.setAttribute('aria-checked', !!xm[b.dataset.x]));
+    document.querySelectorAll('#xmAmt button').forEach(b => b.setAttribute('aria-checked', +b.dataset.n === xm.amt));
+    $('xmMore').hidden = !xm.on; if (!xm.sleigh || !xm.on){ fly = null; trail = []; }
+    fill(); layLights(); kick();
+    if (save){ try{ localStorage.setItem('lve-xmas', JSON.stringify(xm)); }catch(e){} }
+  }
+  AMT.forEach(([n, v]) => { const b = el('button', '', n); b.type = 'button'; b.dataset.n = v; b.setAttribute('role', 'radio'); b.onclick = () => { xm.amt = v; xm.snow = true; apply(true); }; $('xmAmt').appendChild(b); });
+  BGS.slice(-3).forEach(([n, a, b]) => { const x = el('button'); x.type = 'button'; const i = dot({color: mixHex(a, '#ffffff', .15)}); x.append(i, document.createTextNode(n)); x.onclick = () => setBgColors(a, b, true); $('xmBg').appendChild(x); });
+  { const x = el('button', '', 'Màu mặc định'); x.type = 'button'; x.onclick = () => clearBgColors(true); $('xmBg').appendChild(x); }
+  document.querySelectorAll('#pXm .switch').forEach(b => { b.onclick = () => { const k = b.dataset.x; xm[k] = !xm[k]; if (k === 'sleigh' && xm.sleigh) nextFly = performance.now() + 1500; apply(true); }; });
+  $('xmFly').onclick = () => { $('bgDlg').close(); xm.sleigh = true; apply(true); trail = []; launch(performance.now()); };
+  if (REDUCE){ $('xmFlyRow').hidden = true; $('xmNote').textContent = 'Máy bạn đang bật “Giảm chuyển động” nên tuyết và đèn đứng yên, xe tuần lộc không bay. Tắt mục đó trong cài đặt máy để xem đầy đủ.'; }
+  resize(); apply(false); addEventListener('resize', resize);
+  window.xmasApi = {get: () => ({...xm, flakes: flakes.length, bulbs: bulbs.length, flying: !!fly, running}), fly: () => launch(performance.now())};
 })();
 
 // ---------- Hẹn giờ tắt nhạc ----------
