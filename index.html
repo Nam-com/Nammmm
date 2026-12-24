@@ -257,7 +257,20 @@ input[type=color]{width:46px;height:38px;padding:2px;border:1px solid var(--bd);
 .offrow b{display:block}
 .offrow span{color:var(--mute);font-size:13px}
 #offActs{flex-wrap:wrap;padding-top:10px}
-#offDlg button:disabled{opacity:.6;cursor:default}
+.dlrow{display:flex;align-items:center;gap:12px;padding:8px 18px;font-size:14px}
+.dlrow>div{flex:1;min-width:0}
+.dlrow>i{width:12px;height:12px;border-radius:50%;background:var(--cc,#8a8fa3);flex:none}
+.dlrow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
+.dlrow span{color:var(--mute);font-size:12.5px;font-variant-numeric:tabular-nums}
+.dlrow .switch[aria-checked="true"],#dlRow .switch[aria-checked="true"]{background:#2fbf71}
+#offActs:not(:has(button:not([hidden]))){display:none}
+.plact.dl[data-st="saved"]{color:#2fbf71}
+.plact.dl[data-st="fail"]{color:#ff8a7a}
+.plact.dl[data-st="busy"]{color:var(--acc2)}
+.plact.dl[data-st="busy"] svg{animation:dlSpin .9s linear infinite}
+.plact.dl[data-st="wait"]{opacity:.55}
+@keyframes dlSpin{to{transform:rotate(360deg)}}
+#plist li.na .plmain{opacity:.42}
 
 /* ---- Giáng sinh ---- */
 #xmas{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
@@ -266,7 +279,7 @@ html.xm-hat .cover .hat{display:block}
 html.xm-lights header{padding-top:38px}
 html.xm-snow .tools button,html.xm-snow .pill,html.xm-snow .vol .spd,html.xm-snow .vol .slp{-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
 @media (min-width:900px){.bar{position:relative}.vol{position:absolute;right:32px;top:22px;margin:0;width:230px}.pills{position:absolute;left:32px;top:21px;margin:0;max-width:calc(50% - 180px)}}
-@media (max-width:639px){#plist .plact{width:36px;min-width:36px}#plDlg,#phDlg,#bgDlg,#spdDlg,#slpDlg,#catDlg,#loopDlg,#offDlg{margin:auto 0 0;width:100%;max-width:none;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}.tools{gap:6px}.tools button{min-width:42px;min-height:42px}}
+@media (max-width:639px){#plist .plact{width:36px;min-width:36px}#plist.haslib li{gap:0}#plist.haslib .plact{width:32px;min-width:32px;padding:0}#plist.haslib .plmain{padding-right:4px}#plDlg,#phDlg,#bgDlg,#spdDlg,#slpDlg,#catDlg,#loopDlg,#offDlg{margin:auto 0 0;width:100%;max-width:none;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}.tools{gap:6px}.tools button{min-width:42px;min-height:42px}}
 @media (min-width:640px){.lbl{display:inline}.tools button{padding:0 16px}h1{font-size:18px}.cover.has-photo{width:62px;height:62px}header{padding:16px 24px}html.xm-lights header{padding-top:42px}}
 @media (min-width:900px){.line{font-size:clamp(34px,3.6vw,56px)}.bar{padding:10px 32px 24px}}
 @media (max-height:520px) and (orientation:landscape){#play{width:48px;height:48px}.bar{padding-bottom:10px}.line{font-size:clamp(20px,4.4vw,30px)}#stage::before,#stage::after{height:24vh}html.xm-lights header{padding-top:28px;padding-bottom:4px}}
@@ -324,6 +337,7 @@ html.xm-snow .tools button,html.xm-snow .pill,html.xm-snow .vol .spd,html.xm-sno
   <div class="sech qh"><span>Thể loại</span><button id="catManage" class="link" type="button">Quản lý</button></div>
   <div class="chips catchips" id="catChips" role="radiogroup" aria-label="Lọc theo thể loại"></div>
   <div class="catbar" id="catBar" hidden></div>
+  <div class="dlrow" id="dlRow" hidden><div><b id="dlRowT"></b><span id="dlRowN"></span></div><button id="dlRowS" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="dlRowT"></button></div>
   <div class="sech" id="plAllH">Tất cả bài hát</div>
   <ul id="plist"></ul>
   <div class="plfoot"><span id="plmsg">Bấm ＋ cạnh một bài để cho bài đó phát ngay sau bài đang nghe. Thêm nhiều bài thì chúng xếp nối nhau theo thứ tự bạn bấm.</span><label class="btn primary" for="addfiles">+ Thêm bài</label></div>
@@ -399,13 +413,13 @@ html.xm-snow .tools button,html.xm-snow .pill,html.xm-snow .vol .spd,html.xm-sno
   <div class="plfoot"><span>Bài nằm sai thể loại? Mở danh sách rồi bấm nút nhãn cạnh bài để chuyển.</span><button id="loopPl" type="button" style="padding:0 16px">Mở danh sách</button></div>
 </dialog>
 
-<dialog id="offDlg" aria-label="Nghe offline">
-  <div class="plhead"><h2>Nghe offline</h2><button id="offClose" class="ico" aria-label="Đóng"></button></div>
+<dialog id="offDlg" aria-label="Tải nhạc nghe offline">
+  <div class="plhead"><h2>Tải nhạc nghe offline</h2><button id="offClose" class="ico" aria-label="Đóng"></button></div>
   <div id="offBody"></div>
-  <div class="sech" id="offPickH" hidden>Chọn nhạc muốn tải</div>
-  <div class="chips catchips" id="offPick" role="radiogroup" aria-label="Chọn nhạc muốn tải" hidden></div>
-  <div class="custom" id="offActs"><button id="offDown" type="button" class="primary" hidden></button><button id="offStop" type="button" hidden>Dừng tải</button><button id="offInst" type="button" class="primary" hidden>Cài thành ứng dụng</button><button id="offDel" type="button" hidden>Xóa nhạc đã tải</button></div>
-  <div class="plfoot"><span id="offNote"></span></div>
+  <div class="sech" id="offCatsH" hidden>Tải xuống</div>
+  <div id="offCats"></div>
+  <div class="custom" id="offActs"><button id="offInst" type="button" class="primary" hidden>Cài thành ứng dụng</button><button id="offStop" type="button" hidden></button><button id="offDel" type="button" hidden>Xóa nhạc đã tải</button></div>
+  <div class="plfoot"><span id="offNote" aria-live="polite"></span></div>
 </dialog>
 
 <dialog id="catDlg" aria-label="Thể loại nhạc">
@@ -700,8 +714,9 @@ function catOf(s){
   return '';
 }
 const catKey = s => catOf(s) || '_none';
-const catById = id => id === '_none' ? {id: '_none', name: 'Chưa phân loại', color: '#8a8fa3'} : cats.find(c => c.id === id);
-const scoped = () => scope ? playlist.filter(s => catKey(s) === scope) : playlist;
+const inCat = (s, id) => id === '_off' ? onDevice(s) : catKey(s) === id; // '_off' = mục “Đã tải”
+const catById = id => id === '_off' ? {id: '_off', name: 'Đã tải', color: '#2fbf71'} : id === '_none' ? {id: '_none', name: 'Chưa phân loại', color: '#8a8fa3'} : cats.find(c => c.id === id);
+const scoped = () => scope ? playlist.filter(s => inCat(s, scope)) : playlist;
 function ensureScope(){
   if (scope && !scoped().length){ scope = ''; try{ localStorage.setItem('lve-scope', ''); }catch(e){} sOrder = []; if (shuffle) buildOrder(); }
 }
@@ -741,7 +756,7 @@ function nextIdx(force){
   return playlist.indexOf(q[0]);
 }
 function setShuffle(v, save){
-  shuffle = v; sOrder = []; if (v) buildOrder();
+  shuffle = v; sOrder = []; if (v) buildOrder(); if (save) warmSoon();
   const b = $('shuf'); b.classList.toggle('on', v); b.setAttribute('aria-pressed', v);
   b.title = v ? 'Phát ngẫu nhiên: đang bật (bấm để tắt)' : 'Phát ngẫu nhiên: đang tắt (bấm để bật)'; b.setAttribute('aria-label', b.title);
   if (save){ try{ localStorage.setItem('lve-shuffle', v ? '1' : '0'); }catch(e){} flash(v ? 'Phát ngẫu nhiên: Bật' : 'Phát lần lượt theo danh sách'); }
@@ -800,6 +815,10 @@ IC.shuf = svg('<path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/
 IC.down = svg('<path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/>');
 IC.offok = svg('<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16 9.5"/>');
 IC.nonet = svg('<path d="M3 3l18 18M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 4-2.4M19 12.9a10 10 0 0 0-4.2-2.5M12 20h.01"/>');
+IC.dl = svg('<circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v8.5M8.5 12.7l3.5 3.5 3.5-3.5"/>');
+IC.dlok = svg('<circle cx="12" cy="12" r="10.5" fill="currentColor" stroke="none"/><path d="M12 7.3v8.7M8.3 12.6l3.7 3.6 3.7-3.6" stroke="#07140d" stroke-width="2.2"/>');
+IC.dlrun = svg('<path d="M21.5 12a9.5 9.5 0 1 1-6.5-9"/>');
+let warmT = 0, job = null, dlPause = false, dlMsg = ''; // hẹn giờ đọc sẵn bài kế tiếp; lượt tải đang chạy, tạm dừng, thông báo
 let shellOk = false, swFail = false, instEvt = null; // trạng thái nghe offline
 
 const IQ = svg('<path d="M3 6h13M3 12h9M3 18h6"/><path d="M18 13v7M14.5 16.5h7"/>');
@@ -818,7 +837,7 @@ function setScope(id, play){
 }
 // ---- Lặp đi lặp lại một thể loại ----
 function loopCategory(id){
-  const q = id ? playlist.filter(s => catKey(s) === id) : playlist;
+  const q = id ? playlist.filter(s => inCat(s, id)) : playlist;
   if (id && !q.length) return;
   if (repeat !== 'all') setRepeat('all', true);
   const inside = cur >= 0 && q.includes(playlist[cur]);
@@ -834,7 +853,8 @@ function loopPill(){
 function renderLoop(){
   const box = $('loopList'), n = {}; box.innerHTML = '';
   playlist.forEach(s => { const k = catKey(s); n[k] = (n[k] || 0) + 1; });
-  const items = [{id: '', name: 'Tất cả bài hát', color: '#ffffff', n: playlist.length}, ...cats.map(c => ({...c, n: n[c.id] || 0}))];
+  if (hasLib()) n._off = playlist.filter(onDevice).length;
+  const items = [{id: '', name: 'Tất cả bài hát', color: '#ffffff', n: playlist.length}, ...(n._off ? [{...catById('_off'), n: n._off}] : []), ...cats.map(c => ({...c, n: n[c.id] || 0}))];
   if (n._none) items.push({...catById('_none'), n: n._none});
   items.forEach(x => {
     const b = el('button', 'lpi'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', x.id === scope); b.disabled = !x.n;
@@ -861,7 +881,8 @@ function dot(c){ const d = el('i'); d.style.setProperty('--cc', c.color || '#8a8
 function renderCatChips(){
   const box = $('catChips'); box.innerHTML = '';
   const n = {}; playlist.forEach(s => { const k = catKey(s); n[k] = (n[k] || 0) + 1; });
-  const items = [{id: '', name: 'Tất cả', n: playlist.length}, ...cats.map(c => ({...c, n: n[c.id] || 0}))];
+  if (hasLib()) n._off = playlist.filter(onDevice).length;
+  const items = [{id: '', name: 'Tất cả', n: playlist.length}, ...(n._off ? [{...catById('_off'), n: n._off}] : []), ...cats.map(c => ({...c, n: n[c.id] || 0}))];
   if (n._none) items.push({id: '_none', name: 'Chưa phân loại', color: '#8a8fa3', n: n._none});
   if (viewCat && !items.some(x => x.id === viewCat)) viewCat = '';
   items.forEach(x => {
@@ -938,21 +959,22 @@ function renderQueue(){
   });
 }
 function renderPlaylist(){
-  ensureScope(); qSync(); renderQueue(); renderCatChips(); loopPill(); offPill();
-  const ul = $('plist'); ul.innerHTML = '';
-  if (playlist.length && viewCat && !playlist.some(s => catKey(s) === viewCat)) viewCat = '';
+  ensureScope(); qSync(); renderQueue(); renderCatChips(); loopPill(); offPill(); paintDlRow(); warmSoon();
+  const ul = $('plist'), lib = hasLib(); ul.innerHTML = ''; ul.classList.toggle('haslib', lib);
+  if (playlist.length && viewCat && !playlist.some(s => inCat(s, viewCat))) viewCat = '';
   let shown = 0;
   if (!playlist.length){ ul.appendChild(el('li', 'empty', 'Chưa có bài nào. Bấm “+ Thêm bài” để chọn file nhạc trên máy bạn. Bài được lưu ngay trên thiết bị này, lần sau mở lại vẫn còn.')); return; }
   playlist.forEach((s, i) => {
-    if (viewCat && catKey(s) !== viewCat) return;
+    if (viewCat && !inCat(s, viewCat)) return;
     shown++; ensureDur(s);
     const sc = catById(catKey(s));
-    const li = el('li', i === cur ? 'act' : '');
+    const li = el('li', (i === cur ? 'act' : '') + (!navigator.onLine && !onDevice(s) ? ' na' : ''));
     const main = el('button', 'plmain');
-    const tx = el('span', 'pltx'); tx.append(el('span', 'plt', s.title), el('span', 'pls', (catOf(s) ? sc.name + ' · ' : '') + (s.lrc && s.lrc.trim() ? 'Có lời' : 'Chưa có lời') + (s.dur ? ' · ' + fmt(s.dur) : '') + (s.off ? ' · Đã tải' : !navigator.onLine && !onDevice(s) ? ' · Cần có mạng' : '')));
+    const tx = el('span', 'pltx'); tx.append(el('span', 'plt', s.title), el('span', 'pls', (catOf(s) ? sc.name + ' · ' : '') + (s.lrc && s.lrc.trim() ? 'Có lời' : 'Chưa có lời') + (s.dur ? ' · ' + fmt(s.dur) : '') + (!navigator.onLine && !onDevice(s) ? ' · Cần có mạng' : '')));
     const num = el('span', 'pln'); if (i === cur) num.innerHTML = '<span class="eq"><i></i><i></i><i></i></span>'; else num.textContent = String(viewCat ? shown : i + 1);
     main.append(num, tx);
     main.onclick = () => {
+      if (!navigator.onLine && !onDevice(s)){ plmsg('Bài này chưa tải nên cần có mạng.'); return; }
       const into = viewCat && viewCat !== scope; if (into) setScope(viewCat); // chọn bài khi đang xem một thể loại → ở lại thể loại đó
       loadSong(i, true); $('plDlg').close();
       if (into) flash((repeat === 'all' ? 'Đang lặp lại thể loại: ' : 'Đang nghe thể loại: ') + catById(scope).name);
@@ -972,6 +994,7 @@ function renderPlaylist(){
     const bt = el('button', 'plact'); bt.innerHTML = IC.tag; bt.title = 'Đổi thể loại: ' + sc.name; bt.setAttribute('aria-label', bt.title); if (catOf(s)) bt.style.color = sc.color;
     bt.onclick = () => openCatDlg(s);
     li.append(main, bq, bt, bl, bx); ul.appendChild(li);
+    s.dlBtn = null; if (lib){ const bd = el('button', 'plact dl'); bd.type = 'button'; bd.onclick = () => toggleSong(s); s.dlBtn = bd; paintSong(s); main.after(bd); }
   });
   if (!shown) ul.appendChild(el('li', 'empty', 'Chưa có bài nào trong thể loại này. Bấm nút nhãn ở một bài để chuyển nó vào đây.'));
 }
@@ -980,10 +1003,18 @@ let lrcTarget = -1;
 function loadSong(i, auto, fromSeq){
   const s = playlist[i]; if (!s) return;
   cur = i; syncMode = false; $('syncbar').hidden = true;
-  if (!scope || catKey(s) === scope) lastIn = s;
+  if (!scope || inCat(s, scope)) lastIn = s;
   if (shuffle && !fromSeq) sOrder = [];
-  audio.src = s.url; audio.loop = repeat === 'one';
-  audio.onerror = () => { $('status').textContent = !navigator.onLine && !onDevice(s) ? 'Đang mất mạng, bài này chưa được lưu offline' : 'Không tìm thấy ' + s.name + ' – kiểm tra tên file và thư mục'; };
+  audio.src = s.off && s.mem ? s.mem : s.url; audio.loop = repeat === 'one'; let retry = false;
+  audio.onerror = async () => {
+    if (s.off && !retry){ // không đọc được qua sw.js: lấy thẳng từ bộ nhớ, còn nếu máy đã xóa mất bản tải thì nghe từ mạng
+      retry = true; const at = audio.currentTime; await warm(s); if (playlist[cur] !== s) return;
+      if (s.mem && audio.src !== s.mem) audio.src = s.mem; else { s.url = s.net; s.off = false; audio.src = s.url; }
+      if (at) audio.addEventListener('loadedmetadata', () => { audio.currentTime = at; }, {once: true});
+      if (auto) audio.play().catch(() => {}); return;
+    }
+    $('status').textContent = !navigator.onLine && !onDevice(s) ? 'Đang mất mạng, bài này chưa được tải về' : 'Không tìm thấy ' + s.name + ' – kiểm tra tên file và thư mục';
+  };
   document.querySelector('h1').textContent = s.title;
   $('status').textContent = statusText();
   if ((s.lrc || '').trim()) loadText(s.lrc);
@@ -1127,6 +1158,7 @@ async function restoreLibrary(){
   let prs = []; try{ prs = (await DB.run('readonly', st => st.getAll(), 'photos')) || []; }catch(e){}
   prs.forEach(r => { if (!photos.some(x => x.name === r.name)) photos.push({id: r.id, name: r.name, url: URL.createObjectURL(r.blob), blob: true}); });
   photosChanged();
+  setTimeout(() => syncDl(true), 1500); // tải nốt bài còn dở và bài mới của thể loại đã bật
 }
 
 // ---------- Sao lưu / nhập lại (file .zip gồm library.json + thư mục songs) ----------
@@ -1233,106 +1265,193 @@ $('dlLrc').onclick = () => {
 };
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => offChanged()).catch(() => { swFail = true; offChanged(); });
 
-// ---------- Nghe offline ----------
-// Bài có sẵn của trang (thư mục songs): bấm “Tải … bài về máy” để lưu vào MEDIA, sau đó sw.js phát thẳng từ máy (địa chỉ có đuôi ?luu=1).
+// ---------- Tải nhạc nghe offline (kiểu Spotify) ----------
+// Bật “Tải xuống” cho một thể loại: các bài trong đó được lưu vào máy (MEDIA), bài mới thêm vào thể loại sẽ tự tải khi mở trang có mạng.
+// Bài đã tải phát thẳng từ máy: trang đọc sẵn bài đang nghe và bài kế tiếp, sw.js là đường dự phòng (địa chỉ có đuôi ?luu=1).
 // Bài bạn tự thêm: đã nằm sẵn trong máy (IndexedDB). Trang web, library.json và ảnh do sw.js lưu.
 const MEDIA = 'lve-media-v1'; // trùng tên với MEDIA trong sw.js
 function isWeb(){ return /^https?:/.test(location.protocol); }
 function onDevice(s){ return !isWeb() || s.id != null || !!s.off || !!s.saving; }
-// Khi mất mạng: bỏ qua các bài chưa lưu, để vòng lặp không bị đứng lại giữa chừng.
+function hasLib(){ return isWeb() && playlist.some(s => s.lib); } // trang có nhạc sẵn trong thư mục songs
+// Khi mất mạng: bỏ qua các bài chưa tải, để vòng lặp không bị đứng lại giữa chừng.
 function playable(list){ if (navigator.onLine) return list; const ok = list.filter(onDevice); return ok.length ? ok : list; }
 const absUrl = u => new URL(u, document.baseURI).href;
-function markSaved(s){ s.net = s.url; s.url += '?luu=1'; s.off = true; }
+function markSaved(s){ if (s.off) return; s.net = s.url; s.url += '?luu=1'; s.off = true; }
 async function attachOffline(){ // đánh dấu các bài đã tải từ lần trước
+  const lib = playlist.filter(s => !s.blob); lib.forEach(s => { s.lib = true; });
   if (!isWeb() || !('caches' in window)) return;
   try{
     if (!(await caches.has(MEDIA))) return;
-    const c = await caches.open(MEDIA), have = (await c.keys()).map(r => r.url), lib = playlist.filter(s => !s.blob), want = new Set(lib.map(s => absUrl(s.net || s.url)));
+    const c = await caches.open(MEDIA), have = (await c.keys()).map(r => r.url), known = new Set(lib.map(s => absUrl(s.net || s.url)));
     lib.forEach(s => { if (!s.off && have.includes(absUrl(s.url))) markSaved(s); });
-    if (lib.length) for (const u of have) if (!want.has(u)) await c.delete(u); // bài đã bỏ khỏi library.json thì dọn luôn
+    if (lib.length) for (const u of have) if (!known.has(u)) await c.delete(u); // bài đã bỏ khỏi library.json thì dọn luôn
     if (cur >= 0 && playlist[cur].off && audio.paused) audio.src = playlist[cur].url;
   }catch(e){}
 }
-let job = null, offPick = ''; // job: lượt tải đang chạy; offPick: thể loại muốn tải ('' = tất cả)
-const needOf = id => isWeb() ? playlist.filter(s => !onDevice(s) && (!id || catKey(s) === id)) : [];
-async function downloadPicked(){
-  const todo = needOf(offPick); if (job || !todo.length || !('caches' in window)) return;
-  const j = job = {ok: 0, bad: 0, total: todo.length, stop: false, full: false, ac: new AbortController()}; let k = 0; renderOff(); offPill();
+
+// ---- Đọc sẵn từ máy: khóa màn hình hay mất mạng vẫn sang bài liền mạch ----
+let warmed = [];
+async function warm(s){
+  if (!s || !s.off || s.mem) return;
+  try{ const r = await (await caches.open(MEDIA)).match(absUrl(s.net)); if (!r) return; const b = await r.blob(); if (s.off && !s.mem){ s.mem = URL.createObjectURL(b); warmed.push(s); } }catch(e){}
+}
+async function warmAround(){
+  const c = playlist[cur]; if (!c || !isWeb()) return;
+  const q = seq(), k = q.indexOf(c), nx = queue.length ? queue[0] : k >= 0 && k + 1 < q.length ? q[k + 1] : shuffle ? null : q[0];
+  await warm(c); await warm(nx);
+  if (c === playlist[cur] && c.mem && audio.paused && !audio.currentTime && audio.src !== c.mem) audio.src = c.mem;
+  warmed = warmed.filter(s => { if (s === c || s === nx || s === playlist[cur]) return true; URL.revokeObjectURL(s.mem); s.mem = null; return false; });
+}
+function warmSoon(){ clearTimeout(warmT); warmT = setTimeout(warmAround, 250); }
+// Đang nghe từ mạng mà rớt mạng: nếu bài đã tải xong thì chuyển sang bản trong máy, giữ nguyên chỗ đang nghe.
+async function goLocal(){
+  const s = playlist[cur]; if (!s || !s.off || audio.src !== absUrl(s.net)) return;
+  await warm(s); if (playlist[cur] !== s || !s.mem || audio.src === s.mem) return;
+  const at = audio.currentTime, was = !audio.paused;
+  audio.addEventListener('loadedmetadata', () => { audio.currentTime = at; }, {once: true});
+  audio.src = s.mem; if (was) audio.play().catch(() => {});
+}
+
+// ---- Danh sách cần tải ----
+// on: thể loại đã bật ('' = tất cả), one: bài tải lẻ, skip: bài đã xóa bản tải dù thể loại đang bật
+let want = {on: [], one: [], skip: []};
+try{ const j = JSON.parse(localStorage.getItem('lve-dl') || 'null'); if (j) Object.keys(want).forEach(k => { if (Array.isArray(j[k])) want[k] = j[k]; }); }catch(e){}
+const saveWant = () => { try{ localStorage.setItem('lve-dl', JSON.stringify(want)); }catch(e){} };
+const isOn = id => want.on.includes('') || want.on.includes(id);
+const wanted = s => want.one.includes(s.name) || (isOn(catKey(s)) && !want.skip.includes(s.name));
+const libOf = id => playlist.filter(s => s.lib && (!id || inCat(s, id)));
+const pending = () => playlist.filter(s => s.lib && !onDevice(s) && wanted(s) && !(s.fail > 1));
+async function syncDl(auto){
+  if (job || dlPause || !navigator.onLine || !isWeb() || !('caches' in window) || !pending().length) return;
+  const net = navigator.connection; if (auto && net && (net.type === 'cellular' || net.saveData)) return; // tự tải thì không dùng dữ liệu di động
+  const j = job = {ok: 0, stop: false, full: false, ac: new AbortController()}; dlMsg = ''; let lock = null; dlPaint();
+  try{ if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (job === j) lock = l; else l.release(); }).catch(() => {}); }catch(e){} // giữ màn hình sáng để tải không bị ngắt
+  try{ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }catch(e){}
   try{
-    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     const c = await caches.open(MEDIA);
     const work = async () => {
-      while (k < todo.length && !j.stop && !j.full){
-        const s = todo[k++];
+      while (!j.stop && !j.full && navigator.onLine){
+        const s = pending().find(x => !x.busy); if (!s) return;
+        s.busy = true; dlPaint(s);
         try{
           const r = await fetch(s.url, {signal: j.ac.signal});
           if (r.status !== 200 || /text\/html/.test(r.headers.get('content-type') || '')) throw new Error('http');
-          await c.put(s.url, r); markSaved(s); j.ok++;
-        }catch(e){ if (j.stop) break; j.bad++; if (e && e.name === 'QuotaExceededError') j.full = true; }
-        renderOff(); offPill();
+          await c.put(s.url, r);
+          if (wanted(s)){ markSaved(s); s.fail = 0; j.ok++; } else await c.delete(absUrl(s.url)); // vừa tắt trong lúc đang tải
+        }catch(e){ if (e && e.name === 'QuotaExceededError') j.full = true; else if (!j.stop && navigator.onLine) s.fail = (s.fail || 0) + 1; }
+        s.busy = false; dlPaint(s);
       }
     };
-    await Promise.all([work(), work(), work()]);
-  }catch(e){ j.bad = j.bad || 1; }
-  job = null; if (!dragging) renderPlaylist(); await renderOff();
-  $('offNote').textContent = j.full ? 'Máy hết dung lượng nên chỉ lưu được ' + j.ok + ' bài.' : j.stop ? 'Đã dừng. ' + j.ok + ' bài vừa tải vẫn được giữ, bấm tải để làm tiếp.' : j.bad ? 'Đã lưu ' + j.ok + ' bài, ' + j.bad + ' bài bị lỗi. Kiểm tra mạng rồi bấm tải lại.' : 'Đã lưu xong ' + j.ok + ' bài. Giờ tắt mạng vẫn nghe được.';
+    await Promise.all([work(), work()]);
+  }catch(e){}
+  job = null; if (lock) lock.release().catch(() => {});
+  const bad = playlist.filter(s => s.fail > 1).length, left = pending().length;
+  dlMsg = j.full ? 'Máy hết dung lượng nên chỉ tải được ' + j.ok + ' bài.' : j.stop ? 'Đã tạm dừng, còn ' + left + ' bài.' : left ? 'Mất mạng nên còn ' + left + ' bài chưa tải. Có mạng lại sẽ tự tải tiếp.' : bad ? bad + ' bài không tải được. Kiểm tra lại file trong thư mục songs.' : j.ok ? 'Đã tải xong ' + j.ok + ' bài. Giờ tắt mạng vẫn nghe được.' : '';
+  if (j.full) dlPause = true;
+  dlPaint(); warmSoon(); if ($('plDlg').open) renderCatChips(); // cập nhật số ở ô “Đã tải”
+  if (!j.stop && !j.full && j.ok && left && navigator.onLine) syncDl(auto);
 }
-async function deleteDownloads(){
-  if (!confirm('Xóa các bài đã tải về để giải phóng bộ nhớ? Nhạc bạn tự thêm vẫn được giữ nguyên.')) return;
-  try{ await caches.delete(MEDIA); }catch(e){}
-  playlist.forEach(s => { if (s.off){ s.url = s.net; s.off = false; } });
-  renderPlaylist(); renderOff();
+async function removeSaved(list){
+  try{ const c = await caches.open(MEDIA); for (const s of list) if (s.off) await c.delete(absUrl(s.net)); }catch(e){}
+  list.forEach(s => { if (s.off){ s.url = s.net; s.off = false; } });
+  ensureScope(); dlPaint(); if (!dragging) renderPlaylist();
 }
+function setWant(id, on){ // công tắc “Tải xuống” của một thể loại, id = '' là tất cả
+  if (on){
+    want.on = id ? [...new Set([...want.on, id])] : ['']; const names = new Set(libOf(id).map(s => s.name)); want.skip = want.skip.filter(n => !names.has(n));
+    libOf(id).forEach(s => { s.fail = 0; }); dlPause = false; saveWant(); dlPaint();
+    if (navigator.onLine) syncDl(); else { dlMsg = 'Đang mất mạng. Có mạng lại sẽ tự tải.'; dlPaint(); }
+    return;
+  }
+  const list = libOf(id), saved = list.filter(s => s.off), nm = id ? '“' + catById(id).name + '”' : 'tất cả thể loại';
+  if (saved.length && !confirm('Xóa ' + saved.length + ' bài đã tải của ' + nm + ' khỏi máy? Vẫn nghe được khi có mạng.')) return;
+  if (!id) want = {on: [], one: [], skip: []};
+  else {
+    if (want.on.includes('')) want.on = [...cats.map(c => c.id), '_none'];
+    const names = new Set(list.map(s => s.name)); want.on = want.on.filter(x => x !== id); want.one = want.one.filter(n => !names.has(n)); want.skip = want.skip.filter(n => !names.has(n));
+  }
+  dlMsg = ''; saveWant(); removeSaved(saved);
+}
+function toggleSong(s){ // nút tải của từng bài
+  if (!s.lib){ plmsg('Bài này bạn tự thêm nên đã nằm sẵn trong máy.'); return; }
+  if (s.off || (wanted(s) && !(s.fail > 1))){
+    if (s.off && !confirm('Xóa bản đã tải của “' + s.title + '” khỏi máy?')) return;
+    want.one = want.one.filter(n => n !== s.name); if (isOn(catKey(s))) want.skip.push(s.name); saveWant(); removeSaved([s]); return;
+  }
+  want.skip = want.skip.filter(n => n !== s.name); if (!wanted(s)) want.one.push(s.name); s.fail = 0; dlPause = false; saveWant(); dlPaint(s);
+  if (navigator.onLine) syncDl(); else plmsg('Đang mất mạng. Có mạng lại sẽ tự tải bài này.');
+}
+
+// ---- Hiển thị ----
+const dlState = s => onDevice(s) ? 'saved' : s.busy ? 'busy' : s.fail > 1 ? 'fail' : wanted(s) ? 'wait' : '';
+const DL_T = {saved: 'Đã tải, nghe được khi mất mạng', busy: 'Đang tải…', wait: 'Đang chờ tải (bấm để bỏ)', fail: 'Tải bị lỗi, bấm để thử lại', '': 'Tải bài này về máy'};
+function paintSong(s){
+  const b = s.dlBtn; if (!b) return; const st = dlState(s); if (b.dataset.st === st) return;
+  b.dataset.st = st; b.innerHTML = st === 'saved' ? IC.dlok : st === 'busy' || st === 'wait' ? IC.dlrun : IC.dl; b.title = DL_T[st]; b.setAttribute('aria-label', DL_T[st] + ': ' + s.title);
+}
+function dlCount(id){ const l = libOf(id); return {n: l.length, k: l.filter(onDevice).length}; }
+function dlText(id){ const {n, k} = dlCount(id); return k === n ? 'Đã tải đủ ' + n + ' bài' : k || isOn(id) ? 'Đã tải ' + k + '/' + n + ' bài' : n + ' bài'; }
+function paintDlRow(){ // hàng “Tải xuống” trong Danh sách phát
+  const id = viewCat, r = $('dlRow'); r.hidden = !hasLib() || id === '_off' || !libOf(id).length; if (r.hidden) return;
+  $('dlRowT').textContent = 'Tải xuống' + (id ? ' “' + catById(id).name + '”' : ' tất cả'); $('dlRowN').textContent = dlText(id); $('dlRowS').setAttribute('aria-checked', isOn(id));
+}
+function dlPaint(s){ if (s) paintSong(s); else playlist.forEach(paintSong); offPill(); if ($('plDlg').open) paintDlRow(); if ($('offDlg').open) renderOff(); }
 async function shellSaved(){
   try{ for (const k of await caches.keys()) if (+(k.match(/^lve-v(\d+)$/) || [])[1] >= 15 && await (await caches.open(k)).match('./index.html')) return true; }catch(e){}
   return false;
 }
 function offPill(){
-  const b = $('offBtn'), net = navigator.onLine, q = scoped(), all = q.length > 0 && q.every(onDevice) && (!isWeb() || shellOk);
-  b.innerHTML = net ? (all ? IC.offok : IC.down) : IC.nonet; b.appendChild(el('span', '', job ? 'Đang tải ' + (job.ok + job.bad) + '/' + job.total : net ? 'Offline' : 'Đang offline'));
-  b.classList.toggle('on', all); b.title = all ? 'Đã sẵn sàng nghe khi không có mạng' : 'Nghe nhạc khi không có mạng';
+  const b = $('offBtn'), net = navigator.onLine, q = scoped(), all = q.length > 0 && q.every(onDevice) && (!isWeb() || shellOk), lib = hasLib();
+  b.innerHTML = !net ? IC.nonet : all ? IC.offok : IC.down;
+  b.appendChild(el('span', '', job ? 'Đang tải ' + job.ok + '/' + (job.ok + pending().length) : !net ? 'Đang offline' : !lib ? 'Offline' : all ? 'Đã tải' : 'Tải nhạc'));
+  b.classList.toggle('on', all); b.title = all ? 'Đã sẵn sàng nghe khi không có mạng' : 'Tải nhạc để nghe khi không có mạng';
 }
 async function offChanged(){ if (isWeb()) shellOk = await shellSaved(); offPill(); if ($('offDlg').open) renderOff(); if ($('plDlg').open && !dragging) renderPlaylist(); }
-const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), isAndroid = /Android/.test(navigator.userAgent);
+const inOtherApp = /FBAN|FBAV|FB_IAB|Instagram|Zalo|TikTok|musical_ly|BytedanceWebview|Line\//i.test(navigator.userAgent); // mở link ngay trong Facebook, Zalo…
 const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const sizeTxt = n => n >= 1073741824 ? (n / 1073741824).toFixed(1).replace('.', ',') + ' GB' : Math.max(1, Math.round(n / 1048576)) + ' MB';
+let offKey = null, offRows = {};
 async function renderOff(){
   if (isWeb()) shellOk = await shellSaved();
   let est = null, kept = true;
   try{ est = await navigator.storage.estimate(); kept = await navigator.storage.persisted(); }catch(e){}
-  const body = $('offBody'), have = playlist.filter(onDevice).length; body.innerHTML = '';
+  const body = $('offBody'), lib = hasLib(), needApp = isWeb() && !isApp() && (isIOS || isAndroid); body.innerHTML = '';
   const row = (st, t, d) => { const r = el('div', 'offrow ' + st), x = el('div'); x.append(el('b', '', t), el('span', '', d)); r.append(el('i', '', st === 'ok' ? '✓' : '!'), x); body.appendChild(r); };
+  if (inOtherApp && isWeb()) row('warn', 'Đang mở trong ứng dụng khác', 'Trình duyệt của Facebook, Zalo, TikTok… không giữ nhạc offline. Hãy bấm ⋯ rồi chọn mở bằng ' + (isIOS ? 'Safari.' : 'Chrome.'));
+  else if (needApp) row('warn', 'Cài lên màn hình chính trước', isIOS ? 'Trong Safari bấm nút Chia sẻ (ô vuông có mũi tên lên) → “Thêm vào MH chính”. Sau đó mở từ biểu tượng mới rồi tải nhạc trong đó, vì nhạc tải trong Safari không chuyển sang ứng dụng được.' : instEvt ? 'Bấm “Cài thành ứng dụng” bên dưới để mở như một app nghe nhạc và giữ nhạc chắc hơn.' : 'Trong Chrome bấm ⋮ → “Thêm vào màn hình chính” (hoặc “Cài đặt ứng dụng”) để mở như một app nghe nhạc và giữ nhạc chắc hơn.');
   if (!isWeb()) row('ok', 'Trang web', 'Bạn đang mở thẳng file trên máy nên không cần mạng.');
   else if (shellOk) row('ok', 'Trang web', 'Đã lưu trên máy, mất mạng vẫn mở được.');
   else row('warn', 'Trang web', swFail || !('serviceWorker' in navigator) ? 'Chưa lưu được. Cần đặt file sw.js cạnh index.html và mở trang bằng địa chỉ https.' : 'Đang lưu… Nếu chờ mãi không xong, hãy tải lại trang.');
   if (!playlist.length) row('warn', 'Nhạc', 'Chưa có bài nào. Vào Danh sách rồi bấm “+ Thêm bài”, bài được lưu luôn vào máy.');
-  else row(have === playlist.length ? 'ok' : 'warn', 'Nhạc', have + '/' + playlist.length + ' bài nghe được khi mất mạng' + (est && est.usage ? ' (trang đang dùng ' + sizeTxt(est.usage) + ')' : '') + '.');
-  // chọn phần muốn tải
-  const box = $('offPick'), left = needOf(''), n = {}; box.innerHTML = ''; left.forEach(s => { const k = catKey(s); n[k] = (n[k] || 0) + 1; });
-  if (offPick && !n[offPick] && !job) offPick = '';
-  $('offPickH').hidden = box.hidden = !left.length;
-  [{id: '', name: 'Tất cả', n: left.length}, ...cats, catById('_none')].forEach(x => {
-    const cnt = x.id ? n[x.id] : x.n; if (!cnt) return;
-    const b = el('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', x.id === offPick); b.disabled = !!job;
-    if (x.id) b.appendChild(dot(x)); b.append(document.createTextNode(x.name), el('em', '', String(cnt))); b.onclick = () => { offPick = x.id; renderOff(); }; box.appendChild(b);
-  });
-  const d = $('offDown'), pick = needOf(offPick).length; d.hidden = !pick && !job; d.disabled = !!job || !navigator.onLine; d.textContent = job ? 'Đang tải ' + (job.ok + job.bad) + '/' + job.total + '…' : 'Tải ' + pick + ' bài về máy';
-  $('offStop').hidden = !job; $('offInst').hidden = !instEvt; $('offDel').hidden = !!job || !playlist.some(s => s.off);
-  $('offNote').textContent = isIOS && !isApp() && isWeb()
-    ? 'iPhone/iPad: bấm nút Chia sẻ → “Thêm vào MH chính”, rồi mở từ biểu tượng đó và tải nhạc trong ấy. Ứng dụng ngoài màn hình chính có bộ nhớ riêng, còn nhạc lưu trong Safari có thể bị xóa sau 7 ngày không mở.'
-    : left.length ? 'Nhạc khá nặng nên hãy dùng Wi-Fi khi tải. Có thể đóng hộp này và nghe tiếp trong lúc tải, nhưng đừng đóng trang.'
-    : !kept && isWeb() ? 'Khi máy gần đầy, trình duyệt có thể tự xóa nhạc đã lưu. Nên cài thành ứng dụng, hoặc bấm “Xuất sao lưu” trong Danh sách để giữ một bản.'
-    : 'Tắt mạng rồi mở lại trang để thử. Các bài đã lưu, lời và thể loại đều dùng được.';
+  else if (!lib) row(playlist.every(onDevice) ? 'ok' : 'warn', 'Nhạc', playlist.filter(onDevice).length + '/' + playlist.length + ' bài đã nằm trong máy.');
+  // công tắc từng thể loại (chỉ dựng lại khi danh sách thể loại đổi, để đang bấm không bị trượt)
+  const items = lib ? [{id: '', name: 'Tất cả bài hát', color: '#ffffff'}, ...cats, catById('_none')].filter(x => libOf(x.id).length) : [], key = JSON.stringify(items.map(x => [x.id, x.name])), box = $('offCats');
+  $('offCatsH').hidden = !items.length;
+  if (key !== offKey){
+    offKey = key; box.innerHTML = ''; offRows = {};
+    items.forEach(x => {
+      const r = el('div', 'dlrow'), t = el('div'), n = el('span'), sw = el('button', 'switch'); sw.type = 'button'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-label', 'Tải xuống: ' + x.name);
+      t.append(el('b', '', x.name), n); sw.onclick = () => setWant(x.id, !isOn(x.id)); r.append(dot(x), t, sw); box.appendChild(r); offRows[x.id] = {n, sw};
+    });
+  }
+  items.forEach(x => { offRows[x.id].n.textContent = dlText(x.id); offRows[x.id].sw.setAttribute('aria-checked', isOn(x.id)); });
+  const st = $('offStop'), left = pending().length; st.hidden = !job && !(left && navigator.onLine); st.textContent = job ? 'Tạm dừng tải' : 'Tải tiếp ' + left + ' bài';
+  $('offInst').hidden = !instEvt; $('offDel').hidden = !playlist.some(s => s.off);
+  $('offNote').textContent = (job ? 'Đang tải ' + job.ok + '/' + (job.ok + left) + ' bài. Cứ nghe tiếp, nhưng đừng đóng trang hay khóa máy cho đến khi xong.' : dlMsg ? dlMsg : lib ? 'Bật công tắc để tải cả thể loại, nên dùng Wi-Fi. Bài mới thêm vào thể loại đó sẽ tự tải khi bạn mở trang.' : !kept && isWeb() ? 'Khi máy gần đầy, trình duyệt có thể tự xóa nhạc. Nên cài thành ứng dụng, hoặc bấm “Xuất sao lưu” trong Danh sách.' : 'Tắt mạng rồi mở lại trang để thử.')
+    + (est && est.usage > 1048576 ? ' Đang dùng ' + sizeTxt(est.usage) + ' bộ nhớ.' : '');
 }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEvt = e; if ($('offDlg').open) renderOff(); });
 addEventListener('appinstalled', () => { instEvt = null; if ($('offDlg').open) renderOff(); });
-addEventListener('offline', () => { offChanged(); flash('Mất mạng, vẫn nghe được các bài đã lưu'); });
-addEventListener('online', () => offChanged());
+addEventListener('offline', () => { offChanged(); goLocal(); flash('Mất mạng, vẫn nghe được các bài đã tải'); });
+addEventListener('online', () => { playlist.forEach(s => { s.fail = 0; }); offChanged(); syncDl(true); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncDl(true); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('controllerchange', () => offChanged()); // sw.js mới vừa thay bản cũ
-$('offBtn').onclick = () => { if (!job) offPick = scope; renderOff(); $('offDlg').showModal(); };
+$('offBtn').onclick = () => { renderOff(); $('offDlg').showModal(); };
 $('offClose').innerHTML = IC.x; $('offClose').onclick = () => $('offDlg').close();
 $('offDlg').addEventListener('click', e => { if (e.target === $('offDlg')) $('offDlg').close(); });
-$('offDown').onclick = downloadPicked; $('offStop').onclick = () => { if (job){ job.stop = true; job.ac.abort(); } }; $('offDel').onclick = deleteDownloads;
+$('offStop').onclick = () => { if (job){ dlPause = job.stop = true; job.ac.abort(); } else { dlPause = false; syncDl(); } };
+$('offDel').onclick = () => setWant('', false); $('dlRowS').onclick = () => setWant(viewCat, !isOn(viewCat));
 $('offInst').onclick = async () => { const p = instEvt; if (!p) return; p.prompt(); try{ await p.userChoice; }catch(e){} instEvt = null; renderOff(); };
 
 // ---------- Hiệu ứng tim hồng mỗi khi sang câu mới ----------
