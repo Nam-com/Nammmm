@@ -1,5 +1,5 @@
-// Bản v15: thêm nghe offline. Sửa file này thì tăng số ở V (v15 → v16…); sửa index.html hay library.json thì không cần.
-const V = 'lve-v15', MEDIA = 'lve-media-v1', SHELL = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './library.json'];
+// Sửa file này thì tăng số ở V (v16 → v17…); sửa index.html hay library.json thì không cần.
+const V = 'lve-v16', MEDIA = 'lve-media-v1', SHELL = ['./manifest.webmanifest', './icon-v2-192.png', './icon-v2-512.png', './library.json'];
 const FONTS = 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800&display=swap';
 const fresh = u => new Request(u, {cache: 'no-cache'}), enc = f => f.split('/').map(encodeURIComponent).join('/');
 // Trang bị máy chủ chuyển hướng (vd /index.html → /) thì tạo bản sạch, nếu không trình duyệt sẽ từ chối dùng lại.
