@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#080c22">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://api.github.com https://*.github.io; media-src blob:; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Thêm nhạc lên web</title>
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--fg:#fff;--mute:rgba(226,228,255,.66);--acc:#8b7bff;--acc2:#5ee7ff;--bd:rgba(190,190,255,.18);--card:rgba(255,255,255,.05);--in:#080a1a;--ok:#2fbf71;--warn:#ffb454;--bad:#ff8a7a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:radial-gradient(ellipse at 72% 0%,#14204a 0%,#080c22 45%,#02030a 100%) fixed;min-height:100%}
+body{margin:0;color:var(--fg);font:500 15px/1.5 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(120px + env(safe-area-inset-bottom,0px))}
+main{max-width:640px;margin:0 auto}
+h1{font-size:22px;line-height:1.25;margin:0;font-weight:800}
+h2{font-size:16px;margin:0 0 6px;font-weight:800}
+p{margin:0 0 10px;color:var(--mute);font-size:14px}
+a{color:var(--acc2)}
+header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+header>div{flex:1;min-width:0}
+header small{display:block;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button,.btn{font:700 14px/1.2 inherit;font-family:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--bd);background:rgba(255,255,255,.08);color:var(--fg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover,.btn:hover{background:rgba(255,255,255,.16)}
+button:disabled{opacity:.5;cursor:default}
+.pri{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0b0720;border:0;font-weight:800}
+.pri:hover{background:linear-gradient(135deg,#a396ff,#86eeff)}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+section{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:14px}
+label.f{display:block;font-size:13px;color:var(--mute);margin-top:12px}
+input[type=text],input[type=password],select{display:block;width:100%;height:44px;margin-top:4px;padding:0 12px;border-radius:12px;border:1px solid var(--bd);background:var(--in);color:var(--fg);font:500 16px inherit;font-family:inherit}
+select{text-overflow:ellipsis}
+ol{margin:0 0 6px;padding-left:20px;font-size:14px;color:var(--mute)}ol li{margin-bottom:8px}ol b{color:var(--fg)}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;margin:14px 0}
+.chk input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.drop{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:30px 16px;border:2px dashed rgba(150,215,255,.4);border-radius:18px;cursor:pointer;margin-bottom:14px;background:var(--card)}
+.drop:hover,.drop.over{border-color:var(--acc2);background:rgba(94,231,255,.08)}
+.drop b{font-size:17px}.drop span{color:var(--mute);font-size:13.5px}
+.drop:focus-within{outline:2px solid var(--acc2);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.top{display:flex;gap:10px;align-items:flex-start}.top>div{flex:1;min-width:0}
+.fn{font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}
+.x{min-height:36px;width:36px;padding:0;flex:none;font-size:18px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:480px){.g2{grid-template-columns:1fr}}
+audio{width:100%;height:40px;margin-top:14px}
+.now{min-height:26px;margin-top:8px;font-weight:800;font-size:16px;text-align:center;overflow-wrap:anywhere}
+.msg{font-size:13.5px;margin-top:10px;padding-left:22px;position:relative;color:var(--mute);overflow-wrap:anywhere}
+.msg::before{content:"";position:absolute;left:3px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.msg.ok::before{background:var(--ok)}.msg.warn::before{background:var(--warn)}.msg.bad::before{background:var(--bad)}.msg.bad{color:var(--bad)}
+.go{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(3,5,16,.94) 30%)}
+.go>div{max-width:640px;margin:0 auto}.go button{width:100%;min-height:52px;font-size:16px}
+.bar{height:5px;border-radius:9px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .2s}
+.iss{padding:10px 0;border-top:1px solid var(--bd)}.iss:first-of-type{border-top:0}
+.iss b{display:block;font-size:14.5px;overflow-wrap:anywhere}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+  <header><div><h1>Thêm nhạc lên web</h1><small id="where">Chưa kết nối GitHub</small></div><button id="cfgBtn" type="button" hidden>Kết nối</button></header>
+
+  <section id="setup" hidden>
+    <h2>Kết nối GitHub (làm một lần)</h2>
+    <ol>
+      <li>Bấm <a id="mkKey" target="_blank" rel="noopener noreferrer" href="https://github.com/settings/personal-access-tokens/new?name=Them+nhac&amp;description=Them+nhac+len+web&amp;expires_in=366&amp;contents=write">tạo khóa trên GitHub</a> (đăng nhập nếu được hỏi).</li>
+      <li>Ở mục <b>Repository access</b>, chọn <b>Only select repositories</b> rồi chọn đúng kho <b id="repoName"></b>.</li>
+      <li>Kéo xuống cuối, bấm <b>Generate token</b>, rồi sao chép mã bắt đầu bằng <b>github_pat_</b> và dán vào đây.</li>
+    </ol>
+    <label class="f">Kho GitHub<input id="repo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="tên-tài-khoản/tên-kho"></label>
+    <label class="f">Khóa<input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+    <label class="chk"><input id="keep" type="checkbox" checked>Nhớ trên máy này (chỉ bật trên máy của bạn)</label>
+    <div class="acts"><button id="connect" class="pri" type="button">Kết nối</button><button id="forget" type="button" hidden>Quên khóa trên máy này</button></div>
+    <div id="setupMsg" class="msg" role="status" hidden></div>
+    <p style="margin:14px 0 0;font-size:13px">Khóa này cho phép sửa kho nhạc của bạn, nên đừng gửi cho ai. Trang chỉ gửi khóa tới api.github.com.</p>
+  </section>
+
+  <div id="app" hidden>
+    <label class="drop" id="drop"><input id="files" class="sr" type="file" multiple><b>Chọn file mp3 và lrc</b><span>hoặc kéo thả vào đây. Thả nhiều bài một lúc cũng được, trang tự ghép nhạc với lời.</span></label>
+    <div id="cards"></div>
+    <section id="result" hidden><h2 id="resT"></h2><div id="resL" role="status"></div><div class="bar" id="resB"><i></i></div></section>
+    <section id="health" hidden><h2>Web đang có lỗi cần sửa</h2><div id="issues"></div><div class="acts"><button id="fix" class="pri" type="button">Sửa các mục đã chọn</button></div></section>
+    <p id="stat" style="text-align:center;font-size:13px"></p>
+  </div>
+</main>
+<div class="go" id="go" hidden><div><button id="publish" class="pri" type="button"></button></div></div>
+
+<script>
+'use strict';
+const DEFAULT_REPO = 'Nam-com/Nammmm'; // đổi ở đây nếu chuyển web sang kho khác
+const $ = id => document.getElementById(id);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const AUDIO = {mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg', flac: 'audio/flac'};
+const MAX = 90 * 1048576, extOf = n => (n.split('.').pop() || '').toLowerCase(), mbTxt = n => (n / 1048576).toFixed(n < 1e7 ? 1 : 0).replace('.', ',') + ' MB';
+
+// ---------- Khóa và kho ----------
+let cfg = {repo: '', token: ''}, state = null, busy = false, items = [], seq = 0;
+try{ cfg = {...cfg, ...JSON.parse(localStorage.getItem('lve-gh') || '{}')}; }catch(e){}
+function guessRepo(){
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/i); if (!m) return DEFAULT_REPO;
+  const seg = decodeURIComponent(location.pathname.split('/')[1] || ''); return m[1] + '/' + (seg && !/\.html?$/i.test(seg) ? seg : m[1] + '.github.io');
+}
+function parseRepo(t){ // nhận "chủ/kho", link github.com hoặc link web github.io
+  t = t.trim().replace(/\.git$/, ''); let m = t.match(/github\.com\/([^\/\s]+)\/([^\/\s?#]+)/i); if (m) return m[1] + '/' + m[2];
+  m = t.match(/([^\/.\s]+)\.github\.io(?:\/([^\/\s?#]+))?/i); if (m && !/^[^\/\s]+\/[^\/\s]+\.github\.io$/i.test(t)) return m[1] + '/' + (m[2] || m[1] + '.github.io');
+  return /^[\w.-]+\/[\w.-]+$/.test(t) ? t : '';
+}
+
+// ---------- GitHub API ----------
+class GhError extends Error{ constructor(status, msg){ super(msg); this.status = status; } }
+function explain(status, body){
+  const g = (body && body.message) || '';
+  if (!status) return 'Không kết nối được tới GitHub. Kiểm tra mạng rồi thử lại.';
+  if (status === 401) return 'Khóa sai hoặc đã hết hạn. Hãy tạo khóa mới.';
+  if (status === 403 && /rate limit/i.test(g)) return 'GitHub đang giới hạn số lần gọi. Đợi ít phút rồi thử lại.';
+  if (status === 403) return 'Khóa không có quyền ghi. Tạo lại khóa với quyền Contents: Read and write.';
+  if (status === 404) return 'Không mở được kho ' + cfg.repo + '. Kiểm tra tên kho, và khi tạo khóa phải chọn đúng kho này.';
+  return 'GitHub báo lỗi ' + status + (g ? ': ' + g : '') + '.';
+}
+function api(method, path, body, onProgress){ // dùng XHR để hiện được tiến độ tải lên
+  return new Promise((ok, no) => {
+    const x = new XMLHttpRequest(), url = 'https://api.github.com/repos/' + cfg.repo + path;
+    x.open(method, method === 'GET' ? url + (path.includes('?') ? '&' : '?') + '_=' + Date.now() : url); // GitHub cho trình duyệt nhớ kết quả 60 giây, phải tránh
+    x.setRequestHeader('Authorization', 'Bearer ' + cfg.token); x.setRequestHeader('Accept', 'application/vnd.github+json');
+    if (body) x.setRequestHeader('Content-Type', 'application/json');
+    if (onProgress) x.upload.onprogress = e => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
+    x.onload = () => { let j = null; try{ j = JSON.parse(x.responseText); }catch(e){} x.status >= 200 && x.status < 300 ? ok(j) : no(new GhError(x.status, explain(x.status, j))); };
+    x.onerror = () => no(new GhError(0, explain(0))); x.send(body ? JSON.stringify(body) : null);
+  });
+}
+const fromB64 = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, '')), c => c.charCodeAt(0)));
+const toB64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = () => no(new Error('Không đọc được file ' + f.name)); r.readAsDataURL(f); });
+
+async function loadState(){ // đọc trạng thái mới nhất của kho
+  const repo = await api('GET', ''); let found = null;
+  for (const br of [...new Set([repo.default_branch, 'gh-pages'])]){
+    let ref; try{ ref = await api('GET', '/git/ref/heads/' + br); }catch(e){ if (e.status === 404 && br !== repo.default_branch) continue; throw e; }
+    const commit = ref.object.sha, tree = (await api('GET', '/git/commits/' + commit)).tree.sha, list = (await api('GET', '/git/trees/' + tree + '?recursive=1')).tree.filter(x => x.type === 'blob');
+    const lib = list.filter(x => /(^|\/)library\.json$/.test(x.path)).sort((a, b) => a.path.length - b.path.length)[0];
+    if (lib){ found = {repo, br, commit, tree, dir: lib.path.slice(0, -12), files: new Map(list.map(x => [x.path, x])), libSha: lib.sha}; break; }
+  }
+  if (!found) throw new Error('Không thấy file library.json trong kho ' + cfg.repo + '.');
+  try{ found.lib = JSON.parse(fromB64((await api('GET', '/git/blobs/' + found.libSha)).content)); }catch(e){ if (e instanceof GhError) throw e; throw new Error('File library.json trong kho bị hỏng, không đọc được.'); }
+  found.lib.songs = found.lib.songs || []; return found;
+}
+// Gom mọi thay đổi vào MỘT lần cập nhật. Nếu kho vừa bị sửa ở chỗ khác thì đọc lại rồi làm lại, không ghi đè.
+async function commit(message, change){
+  for (let i = 0; i < 4; i++){
+    const st = await loadState(), tree = change(st);
+    tree.push({path: st.dir + 'library.json', mode: '100644', type: 'blob', content: JSON.stringify(st.lib, null, 1) + '\n'});
+    const t = await api('POST', '/git/trees', {base_tree: st.tree, tree}), c = await api('POST', '/git/commits', {message, tree: t.sha, parents: [st.commit]});
+    try{ await api('PATCH', '/git/refs/heads/' + st.br, {sha: c.sha, force: false}); return st; }catch(e){ if (e.status !== 422 && e.status !== 409) throw e; }
+  }
+  throw new Error('Kho đang được cập nhật liên tục từ chỗ khác. Đợi một chút rồi bấm lại.');
+}
+
+// ---------- Tên bài, ghép nhạc với lời ----------
+const plain = t => t.toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function niceTitle(name){
+  let t = name.normalize('NFC').replace(/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|lrc|txt)$/i, '');
+  if (!/\s/.test(t)) t = t.replace(/_{2,}/g, ' - ').replace(/_/g, ' ');
+  t = t.replace(/[([]*\s*(mp3cut(\.net)?|y2mate(\.com)?|ytmp3(\.\w+)?)\s*[)\]]*/gi, ' ').replace(/\s+/g, ' ').replace(/^[\s_\-–]+|[\s_\-–([]+$/g, '');
+  return t || 'Bài mới';
+}
+function safeFile(title, ext){ // tên file mà cả GitHub Pages lẫn điện thoại đều đọc được
+  let t = title.normalize('NFC').replace(/[\\/:*?"<>|#%\u0000-\u001f]/g, '_').replace(/\s+/g, ' ').replace(/^[\s._~]+|[\s.]+$/g, '') || 'bai-moi';
+  while (new TextEncoder().encode(t).length > 180) t = [...t].slice(0, -1).join('').trim();
+  return t + '.' + ext;
+}
+const keyOf = n => plain(niceTitle(n)).replace(/\b(official|lyrics?|video|music|audio|mv)\b/g, ' ').replace(/[\s_]*(\(\d+\)|_\d)$/, '').replace(/[^\p{L}\p{N}]+/gu, '');
+function alike(a, b){ // 0…1
+  a = keyOf(a); b = keyOf(b); if (!a || !b) return 0; if (a === b) return 1;
+  const [s, l] = a.length < b.length ? [a, b] : [b, a]; if (s.length >= 6 && l.startsWith(s)) return .95;
+  const g = x => { const m = new Map(); for (let i = 0; i < x.length - 1; i++){ const k = x.slice(i, i + 2); m.set(k, (m.get(k) || 0) + 1); } return m; }, A = g(a), B = g(b); let c = 0;
+  A.forEach((n, k) => { c += Math.min(n, B.get(k) || 0); }); return 2 * c / Math.max(1, a.length + b.length - 2);
+}
+const best = (name, list, get, min) => { let r = null, m = min; list.forEach(x => { const s = alike(name, get(x)); if (s >= m && (!r || s > m)){ m = s; r = x; } }); return r; };
+function guessCat(t){
+  const n = ' ' + plain(t).replace(/[^a-z0-9]+/g, ' ') + ' ', has = (...w) => w.some(x => n.includes(' ' + x + ' '));
+  const id = has('drill') ? 'drill' : has('nightcore', 'speed up', 'sped up') ? 'speed' : has('remix', 'mashup') ? 'remix' : has('rap', 'cypher') ? 'rap' : '';
+  return (state.lib.cats || []).some(c => c.id === id) ? id : '';
+}
+async function readText(f){
+  const b = new Uint8Array(await f.arrayBuffer()); let t;
+  if (b[0] === 0xFF && b[1] === 0xFE) t = new TextDecoder('utf-16le').decode(b); else if (b[0] === 0xFE && b[1] === 0xFF) t = new TextDecoder('utf-16be').decode(b);
+  else try{ t = new TextDecoder('utf-8', {fatal: true}).decode(b); }catch(e){ t = new TextDecoder('windows-1258').decode(b); }
+  t = t.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n').normalize('NFC').trim();
+  if (/^\s*\[\d+:[\d.]+\]\s*\[\d+:[\d.]+\]/m.test(t)){ // lời viết gộp nhiều mốc trên một dòng → tách ra vì web chỉ đọc một mốc mỗi dòng
+    const out = []; t.split('\n').forEach(l => { const m = l.match(/^((?:\s*\[\d+:[\d.]+\])+)(.*)$/); if (m) m[1].match(/\[[^\]]+\]/g).forEach(s => out.push(s + m[2].trim())); });
+    t = out.sort((a, b) => secs(a) - secs(b)).join('\n');
+  }
+  return t;
+}
+const secs = l => { const m = l.match(/^\s*\[(\d+(?::\d+)*(?:\.\d+)?)\]/); return m ? m[1].split(':').reduce((a, x) => a * 60 + parseFloat(x), 0) : NaN; };
+const timed = t => t.split('\n').map(l => ({t: secs(l), x: l.replace(/^\s*\[[^\]]*\]/, '').replace(/<[\d:.]+>/g, '').trim()})).filter(l => !isNaN(l.t));
+
+// ---------- Nhận file ----------
+async function addFiles(list){
+  const au = [], ly = [], bad = [];
+  for (const f of list){ const e = extOf(f.name); if (AUDIO[e]) (f.size > MAX ? bad : au).push(f); else if (e === 'lrc' || e === 'txt') ly.push({name: f.name, text: await readText(f)}); else bad.push(f); }
+  const mk = o => { const it = {id: ++seq, mp3: null, lrc: null, title: '', cat: '', target: '', dur: 0, ...o}; items.push(it); return it; };
+  au.forEach(f => {
+    const it = mk({mp3: f, url: URL.createObjectURL(new Blob([f], {type: AUDIO[extOf(f.name)]})), title: niceTitle(f.name)});
+    const same = best(f.name, state.lib.songs, s => s.file, .97) || best(f.name, state.lib.songs.filter(s => !has(s.file)), s => s.file, .6); // bài đã có, hoặc bài đang thiếu file
+    if (same) setTarget(it, same.file); else it.cat = guessCat(it.title);
+  });
+  const free = () => items.filter(x => x.mp3 && !x.lrc);
+  ly.forEach(l => { const it = best(l.name, free(), x => x.mp3.name, .6); if (it){ it.lrc = l; l.used = true; } });
+  const rest = ly.filter(l => !l.used), fr = free().filter(x => au.includes(x.mp3)); if (rest.length === 1 && fr.length === 1 && au.length === 1){ fr[0].lrc = rest[0]; rest[0].used = true; } // chỉ có một nhạc một lời thì hiển nhiên là một cặp
+  ly.filter(l => !l.used).forEach(l => { const it = mk({lrc: l}), s = best(l.name, state.lib.songs, s => s.title, .6); if (s) setTarget(it, s.file); }); // chỉ có lời → gắn vào bài đã có trên web
+  if (!busy) $('result').hidden = true;
+  render(); if (bad.length) alert('Bỏ qua ' + bad.length + ' file không dùng được (không phải nhạc/lời, hoặc nặng quá 90 MB):\n' + bad.map(f => f.name).join('\n'));
+}
+const has = file => state.files.has(state.dir + 'songs/' + file), song = file => state.lib.songs.find(s => s.file === file);
+function setTarget(it, file){ it.target = file; const s = file && song(file); if (s){ it.title = s.title; it.cat = s.cat || ''; } else if (it.mp3){ it.title = niceTitle(it.mp3.name); it.cat = guessCat(it.title); } }
+function newName(it){ // tên file sẽ lưu trong songs/
+  const e = extOf(it.mp3 ? it.mp3.name : it.target); if (it.target) return extOf(it.target) === e ? it.target : it.target.replace(/\.[^.]+$/, '.' + e);
+  return safeFile(it.title, e);
+}
+function problem(it){
+  if (!it.mp3 && !it.target) return 'Chọn bài để gắn lời này vào.';
+  if (!it.title.trim()) return 'Nhập tên bài.';
+  if (!it.target && (song(newName(it)) || has(newName(it)))) return 'Trên web đã có bài trùng tên này. Đổi tên, hoặc chọn bài đó ở ô “Lưu vào”.';
+  if (items.some(x => x !== it && x.mp3 && it.mp3 && newName(x) === newName(it))) return 'Có hai bài trùng tên trong lần thêm này.';
+  return '';
+}
+
+// ---------- Hiển thị ----------
+function field(label, input){ const l = el('label', 'f', label); l.appendChild(input); return l; }
+function pick(opts, val, on){ const s = el('select'); opts.forEach(([v, t]) => { const o = el('option', '', t); o.value = v; s.appendChild(o); }); s.value = val; s.onchange = () => on(s.value); return s; }
+function card(it){
+  const c = el('section'), top = el('div', 'top'), d = el('div'), x = el('button', 'x', '×'); x.type = 'button'; x.title = 'Bỏ bài này'; x.setAttribute('aria-label', 'Bỏ ' + it.title);
+  d.append(el('h2', '', it.mp3 ? 'Bài hát' : 'Lời cho bài đã có'), el('div', 'fn', [it.mp3 && it.mp3.name + ' (' + mbTxt(it.mp3.size) + ')', it.lrc && it.lrc.name].filter(Boolean).join(' + ')));
+  x.onclick = () => { if (it.url) URL.revokeObjectURL(it.url); items = items.filter(y => y !== it); render(); }; top.append(d, x); c.appendChild(top);
+  const songs = [...state.lib.songs].sort((a, b) => has(a.file) - has(b.file)).map(s => [s.file, (has(s.file) ? (it.mp3 ? 'Thay: ' : '') : 'Đang thiếu nhạc: ') + s.title]);
+  c.appendChild(field('Lưu vào', pick([['', it.mp3 ? 'Bài mới' : 'Chọn bài…'], ...songs], it.target, v => { setTarget(it, v); render(); })));
+  if (it.mp3 || it.target){
+    const t = el('input'); t.type = 'text'; t.value = it.title; t.oninput = () => { it.title = t.value; check(); }; c.appendChild(field('Tên bài', t));
+    const g = el('div', 'g2'); g.appendChild(field('Thể loại', pick([['', 'Chưa phân loại'], ...(state.lib.cats || []).map(k => [k.id, k.name])], it.cat, v => { it.cat = v; })));
+    if (it.mp3){
+      const spare = items.filter(y => y.lrc && (y === it || !y.mp3)).map(y => [String(y.id), y.lrc.name]);
+      g.appendChild(field('File lời', pick([['', it.target && (song(it.target).lrc || '') ? 'Giữ lời đang có' : 'Không có lời'], ...spare], it.lrc ? String(it.id) : '', v => { const o = items.find(y => String(y.id) === v); if (!v){ items.push({id: ++seq, mp3: null, lrc: it.lrc, title: '', cat: '', target: '', dur: 0}); it.lrc = null; } else if (o !== it){ it.lrc = o.lrc; items = items.filter(y => y !== o); } render(); })));
+    }
+    c.appendChild(g);
+  }
+  const lines = it.lrc ? timed(it.lrc.text) : [], note = el('div'), say = (k, t) => note.appendChild(el('div', 'msg ' + k, t));
+  const notes = () => {
+    note.innerHTML = ''; if (it.lrc) lines.length ? say('ok', lines.length + ' dòng lời có mốc giờ.') : say('warn', 'Lời này chưa có mốc giờ. Vẫn lưu được, nhưng khi mở bài web sẽ chuyển sang chế độ gõ nhịp.');
+    if (lines.length && it.dur && lines[lines.length - 1].t > it.dur + 1) say('warn', 'Lời dài hơn nhạc, có thể là lời của bản khác.');
+    if (it.broken) say('bad', 'Trình duyệt không phát được file nhạc này.');
+    const s = it.target && song(it.target); if (s && it.mp3 && has(s.file)) say('warn', 'File nhạc đang có trên web sẽ bị thay.'); if (s && it.lrc && (s.lrc || '').trim()) say('warn', 'Lời đang có trên web sẽ bị thay.');
+  };
+  if (it.mp3){
+    const a = el('audio'); a.controls = true; a.preload = 'metadata'; a.src = it.url; a.onloadedmetadata = () => { it.dur = isFinite(a.duration) ? a.duration : 0; notes(); }; a.onerror = () => { it.broken = true; notes(); }; c.appendChild(a);
+    if (lines.length){ const n = el('div', 'now', '♪'); a.ontimeupdate = () => { let k = -1; while (k + 1 < lines.length && lines[k + 1].t <= a.currentTime) k++; n.textContent = k < 0 ? '♪' : lines[k].x || '♪'; }; c.appendChild(n); }
+  }
+  it.err = el('div', 'msg bad'); notes(); c.append(note, it.err); return c;
+}
+function check(){ let bad = 0; items.forEach(it => { const p = problem(it); if (it.err){ it.err.textContent = p; it.err.hidden = !p; } if (p) bad++; }); $('publish').disabled = busy || bad > 0; $('publish').textContent = busy ? 'Đang đưa lên…' : 'Đưa ' + items.length + ' bài lên web'; }
+function render(){ const b = $('cards'); b.innerHTML = ''; items.forEach(it => b.appendChild(card(it))); $('go').hidden = !items.length; $('drop').hidden = busy; check(); }
+
+// ---------- Kiểm tra web: bài thiếu file, file bị bỏ quên, ảnh thiếu ----------
+let issues = [];
+function scan(){
+  const pre = state.dir + 'songs/', used = new Set(state.lib.songs.map(s => s.file)), lost = [...state.files.keys()].filter(p => p.startsWith(pre) && AUDIO[extOf(p)]).map(p => p.slice(pre.length)).filter(f => !used.has(f)); issues = [];
+  let left = [...lost];
+  state.lib.songs.filter(s => !has(s.file)).forEach(s => { const m = best(s.file, left, f => f, .55); if (m) left = left.filter(f => f !== m); issues.push({k: 'song', s: s.file, title: s.title, opts: [...lost.map(f => ['use:' + f, 'Dùng file có sẵn: ' + f]), ['', 'Để nguyên, thêm nhạc sau'], ['drop', 'Bỏ bài này khỏi danh sách']], v: m ? 'use:' + m : ''}); });
+  left.forEach(f => issues.push({k: 'file', s: f, title: niceTitle(f), opts: [['add', 'Thêm vào danh sách phát'], ['', 'Để nguyên']], v: ''}));
+  (state.lib.photos || []).filter(p => p.file && !state.files.has(state.dir + 'photos/' + p.file)).forEach(p => issues.push({k: 'photo', s: p.file, title: p.file, opts: [['drop', 'Bỏ ảnh này khỏi danh sách'], ['', 'Để nguyên']], v: 'drop'}));
+  const b = $('issues'); b.innerHTML = ''; $('health').hidden = !issues.length;
+  issues.forEach(i => { const d = el('div', 'iss'); d.append(el('b', '', i.title), el('div', 'fn', {song: 'Có trong danh sách nhưng không có file nhạc nên bấm vào không phát được.', file: 'Có file nhạc nhưng chưa có trong danh sách phát.', photo: 'Ảnh có trong danh sách nhưng không có file.'}[i.k]), pick(i.opts, i.v, v => { i.v = v; fixBtn(); })); b.appendChild(d); }); fixBtn();
+  let sum = 0; state.files.forEach(f => { sum += f.size || 0; }); $('stat').textContent = state.lib.songs.length + ' bài trên web. Kho đang dùng ' + mbTxt(sum) + ', GitHub Pages cho tối đa 1 GB.';
+}
+function fixBtn(){ $('fix').disabled = busy || !issues.some(i => i.v); }
+$('fix').onclick = () => work('Đang sửa', async say => {
+  const todo = issues.filter(i => i.v).map(i => ({...i})); say('Đang cập nhật kho…');
+  const st = await commit('Sửa danh sách nhạc', st => {
+    const tree = [], pre = st.dir + 'songs/';
+    todo.forEach(i => {
+      if (i.k === 'photo') st.lib.photos = st.lib.photos.filter(p => p.file !== i.s);
+      else if (i.k === 'file'){ if (!st.lib.songs.some(s => s.file === i.s)) st.lib.songs.push({title: i.title, file: i.s, lrc: '', cat: ''}); }
+      else if (i.v === 'drop') st.lib.songs = st.lib.songs.filter(s => s.file !== i.s);
+      else { const f = st.files.get(pre + i.v.slice(4)); if (!f) throw new Error('Không còn file ' + i.v.slice(4) + ' trong kho. Tải lại trang rồi thử lại.'); tree.push({path: pre + i.s, mode: '100644', type: 'blob', sha: f.sha}); if (!tree.some(x => x.path === f.path)) tree.push({path: f.path, mode: '100644', type: 'blob', sha: null}); }
+    }); return tree;
+  });
+  return {title: 'Đã sửa ' + todo.length + ' mục', st};
+});
+
+// ---------- Đưa lên GitHub ----------
+$('publish').onclick = () => work('Đang đưa lên GitHub', async (say, bar) => {
+  const list = [...items], total = list.reduce((a, it) => a + (it.mp3 ? it.mp3.size : 0), 0) || 1; let done = 0;
+  for (const it of list){ if (!it.mp3 || it.sha) { done += it.mp3 ? it.mp3.size : 0; continue; } say('Đang tải lên: ' + it.title); it.sha = (await api('POST', '/git/blobs', {content: await toB64(it.mp3), encoding: 'base64'}, p => bar((done + p * it.mp3.size) / total * .95))).sha; done += it.mp3.size; }
+  say('Đang cập nhật danh sách nhạc…'); bar(.97);
+  const st = await commit(list.length === 1 ? (list[0].mp3 ? 'Thêm bài: ' : 'Cập nhật lời: ') + list[0].title.trim() : 'Cập nhật ' + list.length + ' bài hát', st => {
+    const tree = [], pre = st.dir + 'songs/';
+    list.forEach(it => {
+      const file = newName(it); let s = it.target ? st.lib.songs.find(x => x.file === it.target) : null;
+      if (!s){ s = {title: '', file, lrc: '', cat: ''}; st.lib.songs.push(s); }
+      if (it.mp3){ if (it.target && it.target !== file && st.files.has(pre + it.target)) tree.push({path: pre + it.target, mode: '100644', type: 'blob', sha: null}); s.file = file; tree.push({path: pre + file, mode: '100644', type: 'blob', sha: it.sha}); }
+      s.title = it.title.trim().normalize('NFC'); s.cat = it.cat; if (it.lrc) s.lrc = it.lrc.text;
+    }); return tree;
+  });
+  list.forEach(it => { if (it.url) URL.revokeObjectURL(it.url); }); items = items.filter(it => !list.includes(it));
+  return {title: list.length === 1 ? 'Đã đưa “' + list[0].title.trim() + '” lên GitHub' : 'Đã đưa ' + list.length + ' bài lên GitHub', st};
+});
+async function work(title, fn){
+  if (busy) return; busy = true; $('result').hidden = false; $('resT').textContent = title; $('resL').className = ''; $('resB').hidden = false;
+  const bar = p => { $('resB').firstChild.style.width = Math.round(p * 100) + '%'; }, say = t => { $('resL').textContent = t; }; bar(.02); render(); fixBtn(); $('cards').hidden = true; $('result').scrollIntoView({block: 'center', behavior: 'smooth'});
+  addEventListener('beforeunload', hold); let r = null;
+  try{ r = await fn(say, bar); bar(1); $('resT').textContent = r.title; say('Đang chờ web cập nhật, thường mất 1–2 phút. Bạn có thể đóng trang này.'); }
+  catch(e){ $('resT').textContent = 'Chưa xong'; $('resL').className = 'msg bad'; say(e.message); $('resB').hidden = true; if (e.status === 401 || e.status === 403) showSetup(e.message); }
+  removeEventListener('beforeunload', hold); busy = false; $('cards').hidden = false; if (r) try{ state = await loadState(); }catch(e){} render(); scan(); if (r) watch(r.st.lib);
+}
+const hold = e => { e.preventDefault(); e.returnValue = ''; };
+let turn = 0;
+async function watch(lib){ // hỏi web thật xem bản mới đã chạy chưa
+  const me = ++turn, [o, n] = state.repo.full_name.split('/'), site = /\.github\.io$/i.test(location.hostname) ? new URL('./', location).href : 'https://' + o.toLowerCase() + '.github.io/' + (n.toLowerCase() === o.toLowerCase() + '.github.io' ? '' : n + '/'), want = JSON.stringify(lib.songs);
+  for (let i = 0; i < 40 && me === turn && !busy; i++){
+    try{ const r = await fetch(site + 'library.json?t=' + Date.now(), {cache: 'no-store'}); if (r.ok && JSON.stringify((await r.json()).songs) === want){ if (me !== turn || busy) return; const a = el('a', '', 'Mở web nghe thử'); a.href = site; $('resL').textContent = 'Web đã cập nhật xong. '; $('resL').appendChild(a); $('resB').hidden = true; return; } }catch(e){}
+    await new Promise(r => setTimeout(r, 6000));
+  }
+  if (me === turn && !busy) $('resL').textContent = 'Đã lưu trên GitHub, nhưng chưa thấy web đổi. Hãy mở web sau vài phút nữa.';
+}
+
+// ---------- Kết nối ----------
+function showSetup(msg){ $('setup').hidden = false; $('repo').value = cfg.repo || guessRepo(); $('repoName').textContent = $('repo').value.split('/')[1] || ''; $('token').value = ''; $('token').placeholder = cfg.token ? 'Để trống nếu vẫn dùng khóa cũ' : 'github_pat_…'; $('forget').hidden = !cfg.token; $('setupMsg').hidden = !msg; $('setupMsg').className = 'msg bad'; $('setupMsg').textContent = msg || ''; }
+async function connect(test){
+  $('connect').disabled = true; const m = $('setupMsg'); m.hidden = false; m.className = 'msg'; m.textContent = 'Đang kiểm tra…';
+  try{
+    if (test) await api('POST', '/git/blobs', {content: 'thu quyen ghi', encoding: 'utf-8'}); // thử quyền ghi, không làm thay đổi gì trong kho
+    state = await loadState(); $('where').textContent = state.repo.full_name; $('setup').hidden = true; $('app').hidden = false; $('cfgBtn').hidden = false; render(); scan(); return true;
+  }catch(e){ showSetup(e.message); $('app').hidden = !state; return false; }finally{ $('connect').disabled = false; }
+}
+$('repo').oninput = () => { $('repoName').textContent = (parseRepo($('repo').value).split('/')[1]) || ''; };
+$('connect').onclick = async () => {
+  const repo = parseRepo($('repo').value), token = $('token').value.trim() || cfg.token, old = cfg;
+  if (!repo) return showSetup('Tên kho phải có dạng tên-tài-khoản/tên-kho.'); if (!token) return showSetup('Dán khóa GitHub vào ô Khóa.');
+  cfg = {repo, token}; if (await connect(true)){ try{ $('keep').checked ? localStorage.setItem('lve-gh', JSON.stringify(cfg)) : localStorage.removeItem('lve-gh'); }catch(e){} } else { $('repo').value = repo; cfg = old; }
+};
+$('token').onkeydown = e => { if (e.key === 'Enter') $('connect').click(); };
+$('forget').onclick = () => { try{ localStorage.removeItem('lve-gh'); }catch(e){} cfg = {repo: cfg.repo, token: ''}; state = null; items = []; $('app').hidden = $('cfgBtn').hidden = true; $('go').hidden = true; $('where').textContent = 'Chưa kết nối GitHub'; showSetup(); };
+$('cfgBtn').onclick = () => { if ($('setup').hidden) showSetup(); else $('setup').hidden = true; };
+$('files').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (state) addFiles(f); };
+addEventListener('dragover', e => { e.preventDefault(); $('drop').classList.add('over'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
+addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('over'); if (state && !busy && e.dataTransfer.files.length) addFiles([...e.dataTransfer.files]); });
+if (cfg.token && cfg.repo){ $('where').textContent = 'Đang kết nối…'; connect(false); } else showSetup();
+</script>
+</body>
+</html>
