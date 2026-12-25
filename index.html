@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--fg:#fff;--mute:rgba(226,228,255,.62);--acc:#8b7bff;--acc2:#5ee7ff;--bd:rgba(190,190,255,.18);
+:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);color-scheme:dark;--fg:#fff;--mute:rgba(226,228,255,.62);--acc:#8b7bff;--acc2:#5ee7ff;--bd:rgba(190,190,255,.18);
 --btn:rgba(255,255,255,.08);--btn-h:rgba(255,255,255,.18);--dlg:#0e1124;--ta:#080a1a;--code:rgba(255,255,255,.1);--backdrop:rgba(2,3,10,.75);--act:rgba(139,123,255,.2);--hover:rgba(255,255,255,.07);--track:rgba(255,255,255,.2);--thumb-glow:rgba(94,231,255,.8);
 --rep:#5ee7ff;--rep-bg:rgba(94,231,255,.15);--rep-bd:rgba(94,231,255,.5);--primary-fg:#0b0720;--ring:rgba(150,215,255,.75);--glow1:rgba(139,123,255,.55);--cur:#fff;--glow:rgba(255,255,255,.4);--page:radial-gradient(ellipse at 72% 18%,#14204a 0%,#080c22 45%,#02030a 100%)}
 html[data-bg="galaxy"]{--page:radial-gradient(ellipse at 72% 18%,rgba(0,170,200,.16),transparent 55%),radial-gradient(ellipse at 18% 82%,rgba(190,30,140,.18),transparent 55%),#05030f}
@@ -28,7 +28,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html{height:calc(100% + var(--gap,0px));background:var(--page);background-attachment:fixed}
 #bgfill{display:none;position:fixed;left:0;right:0;top:0;height:calc(100% + var(--gap,0px));z-index:-3;pointer-events:none;background:var(--page)}
 html.gap #bgfill{display:block}
-body{margin:0;height:calc(100dvh + var(--gap,0px));overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"head" "stage" "sync" "bar";color:var(--fg);font-family:"Be Vietnam Pro","Segoe UI",system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+body{margin:0;height:calc(100dvh + var(--gap,0px));overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"head" "stage" "sync" "bar";color:var(--fg);font-family:"Be Vietnam Pro","Segoe UI",system-ui,-apple-system,sans-serif;padding:var(--sat) var(--sar) var(--sab) var(--sal)}
 #space{position:fixed;inset:0;z-index:-1;width:100%;height:calc(100% + var(--gap,0px));pointer-events:none}
 [hidden]{display:none!important}
 
@@ -104,7 +104,7 @@ input[type=range]::-moz-range-track{height:4px;border-radius:9px;background:var(
 input[type=range]::-moz-range-progress{height:4px;border-radius:9px;background:#fff}
 input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff}
 
-.credit{position:fixed;right:12px;bottom:calc(6px + env(safe-area-inset-bottom,0px) - var(--gap,0px));z-index:5;font-size:15px;font-weight:700;letter-spacing:.05em;pointer-events:none;user-select:none;background:linear-gradient(90deg,#ff7eb3,#ffb86b,#8ef0ff,#c79bff,#ff7eb3);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 6px rgba(255,150,220,.45));animation:credFlow 6s linear infinite}
+.credit{position:fixed;right:12px;bottom:calc(6px + var(--sab) - var(--gap,0px));z-index:5;font-size:15px;font-weight:700;letter-spacing:.05em;pointer-events:none;user-select:none;background:linear-gradient(90deg,#ff7eb3,#ffb86b,#8ef0ff,#c79bff,#ff7eb3);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 6px rgba(255,150,220,.45));animation:credFlow 6s linear infinite}
 .credit i{font-style:normal;-webkit-text-fill-color:#ff7eb3}
 @keyframes credFlow{to{background-position:250% 0}}
 
@@ -328,7 +328,7 @@ html.xm-hat .cover .hat{display:block}
 html.xm-lights header{padding-top:38px}
 html.xm-snow .tools button,html.xm-snow .pill,html.xm-snow .vol .spd,html.xm-snow .vol .slp{-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
 @media (min-width:900px){.bar{position:relative}.vol{position:absolute;right:32px;top:22px;margin:0;width:230px}.pills{position:absolute;left:32px;top:21px;margin:0;max-width:calc(50% - 180px)}#cat{left:44px;bottom:calc(100% - 27px);width:104px;height:87px}}
-@media (max-width:639px){#plist .plact{width:36px;min-width:36px}#plist.haslib li{gap:0}#plist.haslib .plact{width:32px;min-width:32px;padding:0}#plist.haslib .plmain{padding-right:4px}#plDlg,#phDlg,#bgDlg,#spdDlg,#slpDlg,#catDlg,#loopDlg,#offDlg{margin:auto 0 0;width:100%;max-width:none;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}.tools{gap:6px}.tools button{min-width:42px;min-height:42px}}
+@media (max-width:639px){#plist .plact{width:36px;min-width:36px}#plist.haslib li{gap:0}#plist.haslib .plact{width:32px;min-width:32px;padding:0}#plist.haslib .plmain{padding-right:4px}#plDlg,#phDlg,#bgDlg,#spdDlg,#slpDlg,#catDlg,#loopDlg,#offDlg{margin:auto 0 0;width:100%;max-width:none;border-radius:22px 22px 0 0;padding-bottom:var(--sab)}.tools{gap:6px}.tools button{min-width:42px;min-height:42px}}
 @media (min-width:640px){.lbl{display:inline}.tools button{padding:0 16px}h1{font-size:18px}.cover.has-photo{width:62px;height:62px}header{padding:16px 24px}html.xm-lights header{padding-top:42px}}
 @media (min-width:900px){.line{font-size:clamp(34px,3.6vw,56px)}.bar{padding:10px 32px 24px}}
 @media (max-height:520px) and (orientation:landscape){#play{width:48px;height:48px}.bar{padding-bottom:10px}.line{font-size:clamp(20px,4.4vw,30px)}#stage::before,#stage::after{height:24vh}html.xm-lights header{padding-top:28px;padding-bottom:4px}}
@@ -564,6 +564,21 @@ const SAMPLE = `[00:04.00]Dòng lời thứ nhất ở đây
 [00:28.00]`;
 
 const $ = id => document.getElementById(id);
+// ---------- Khi chạy trong app Android “Là vì em”: app cho sẵn LaViEmApp để điều khiển nhạc ở màn hình khóa, lưu file… ----------
+const APP = window.LaViEmApp || null;
+if (APP){
+  const hs = {}, st = {m: null, s: 'none'};
+  const ms = {
+    get metadata(){ return st.m; }, set metadata(m){ st.m = m; if (m) APP.meta(m.title || '', m.artist || '', (m.artwork && m.artwork[0] && m.artwork[0].src) || ''); },
+    get playbackState(){ return st.s; }, set playbackState(v){ st.s = v; APP.state(v === 'playing'); },
+    setActionHandler(a, f){ hs[a] = f; }, setPositionState(p){ if (p && isFinite(p.duration)) APP.position(p.duration, p.position || 0, p.playbackRate || 1); }
+  };
+  try{ Object.defineProperty(navigator, 'mediaSession', {value: ms, configurable: true}); }catch(e){}
+  if (!window.MediaMetadata) window.MediaMetadata = function(o){ Object.assign(this, o); };
+  window.__lve = c => { const [a, v] = String(c).split(':'); if (hs[a]) hs[a](v == null ? {} : {seekTime: parseFloat(v)}); };
+  window.__lveInsets = t => t.split(',').forEach((v, i) => document.documentElement.style.setProperty(['--sat', '--sar', '--sab', '--sal'][i], v + 'px')); __lveInsets(APP.insets());
+  window.__lveBack = () => { const d = [...document.querySelectorAll('dialog[open]')].pop(); if (d){ d.close(); return true; } const l = document.getElementById('moveLayer'); if (l && !l.hidden){ document.getElementById('mvDone').click(); return true; } return false; };
+}
 const REDUCE = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const audio = $('audio'), stage = $('stage'), seek = $('seek'), playBtn = $('play');
 let lines = [], curIdx = -1, demo = {on:false, t:0, last:0}, playlist = [], cur = -1, repeat = 'all', shuffle = false, sOrder = [], dragging = false, queue = [];
@@ -728,6 +743,7 @@ function loadText(text){
   else startSync(text);
 }
 $('tap').onclick = tap; $('undo').onclick = undo;
+if (APP) $('dl').onclick = async e => { e.preventDefault(); appSave(await (await fetch($('dl').href)).blob(), $('dl').download).catch(() => {}); };
 $('closesync').onclick = () => { $('syncbar').hidden = true; };
 document.addEventListener('keydown', e => {
   if (!syncMode || dlg.open || $('plDlg').open || $('phDlg').open || $('bgDlg').open || $('loopDlg').open || $('offDlg').open) return;
@@ -1324,7 +1340,12 @@ async function buildBackup(){
   files.unshift({name: 'library.json', data: new TextEncoder().encode(JSON.stringify({version: 1, cats, songs, photos: phs, avatar: av ? av.name : ''}, null, 1))});
   return makeZip(files);
 }
-function saveBlob(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+async function appSave(blob, name){ // app Android: gửi từng khúc 768 KB để app ghi vào thư mục Tải xuống
+  let ok = APP.saveStart(name, blob.type || 'application/octet-stream');
+  for (let i = 0; ok && i < blob.size; i += 786432){ const d = await new Promise((y, n) => { const r = new FileReader(); r.onload = () => y(r.result); r.onerror = n; r.readAsDataURL(blob.slice(i, i + 786432)); }); ok = APP.saveChunk(d.slice(d.indexOf(',') + 1)); }
+  APP.saveEnd(ok);
+}
+function saveBlob(blob, name){ if (APP){ appSave(blob, name).catch(() => APP.saveEnd(false)); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 $('exp').onclick = async () => {
   if (!playlist.length && !photos.length){ plmsg('Chưa có nhạc hay ảnh nào để sao lưu.'); return; }
   plmsg('Đang tạo file sao lưu…');
@@ -1434,6 +1455,7 @@ async function syncDl(auto){
   if (job || dlPause || !navigator.onLine || !isWeb() || !('caches' in window) || !pending().length) return;
   const net = navigator.connection; if (auto && net && (net.type === 'cellular' || net.saveData)) return; // tự tải thì không dùng dữ liệu di động
   const j = job = {ok: 0, stop: false, full: false, ac: new AbortController()}; dlMsg = ''; let lock = null; dlPaint();
+  if (APP) APP.keepScreen(true);
   try{ if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (job === j) lock = l; else l.release(); }).catch(() => {}); }catch(e){} // giữ màn hình sáng để tải không bị ngắt
   try{ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }catch(e){}
   try{
@@ -1453,7 +1475,7 @@ async function syncDl(auto){
     };
     await Promise.all([work(), work()]);
   }catch(e){}
-  job = null; if (lock) lock.release().catch(() => {});
+  job = null; if (lock) lock.release().catch(() => {}); if (APP) APP.keepScreen(false);
   const bad = playlist.filter(s => s.fail > 1).length, left = pending().length;
   dlMsg = j.full ? 'Máy hết dung lượng nên chỉ tải được ' + j.ok + ' bài.' : j.stop ? 'Đã tạm dừng, còn ' + left + ' bài.' : left ? 'Mất mạng nên còn ' + left + ' bài chưa tải. Có mạng lại sẽ tự tải tiếp.' : bad ? bad + ' bài không tải được. Kiểm tra lại file trong thư mục songs.' : j.ok ? 'Đã tải xong ' + j.ok + ' bài. Giờ tắt mạng vẫn nghe được.' : '';
   if (j.full) dlPause = true;
@@ -1518,7 +1540,7 @@ function offPill(){
 async function offChanged(){ if (isWeb()) shellOk = await shellSaved(); offPill(); if ($('offDlg').open) renderOff(); if ($('plDlg').open && !dragging) renderPlaylist(); }
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), isAndroid = /Android/.test(navigator.userAgent);
 const inOtherApp = /FBAN|FBAV|FB_IAB|Instagram|Zalo|TikTok|musical_ly|BytedanceWebview|Line\//i.test(navigator.userAgent); // mở link ngay trong Facebook, Zalo…
-const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isApp = () => !!APP || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const sizeTxt = n => n >= 1073741824 ? (n / 1073741824).toFixed(1).replace('.', ',') + ' GB' : Math.max(1, Math.round(n / 1048576)) + ' MB';
 let offKey = null, offRows = {};
 async function renderOff(){
@@ -1555,13 +1577,13 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEvt = e; 
 addEventListener('appinstalled', () => { instEvt = null; markApp(true); if ($('offDlg').open) renderOff(); if (!$('pApp').hidden) renderApp(); });
 
 // ---------- Tải web về thành app: APK cho Android, hướng dẫn riêng cho iPhone và máy tính ----------
-const APK = {file: 'app/la-vi-em.apk', v: '1.0', mb: '0,4'};
+const APK = {file: 'app/la-vi-em.apk', v: '2.0', mb: '0,2'};
 // App đã cài dùng chung bộ nhớ với trình duyệt, nên mở app một lần là web biết máy này đã cài.
 const markApp = v => { try{ v ? localStorage.setItem('lve-app', '1') : localStorage.removeItem('lve-app'); }catch(e){} }, hasApp = () => { try{ return localStorage.getItem('lve-app') === '1'; }catch(e){ return false; } };
-if (isApp()) markApp(true);
+if (isApp() && !APP) markApp(true);
 function renderApp(){
   const box = $('appBody'), step = (...t) => { const o = el('ol', 'steps'); t.forEach(x => o.appendChild(el('li', '', x))); box.appendChild(o); }, head = t => box.appendChild(el('div', 'sech', t)), acts = (...b) => { const d = el('div', 'custom'); d.append(...b.filter(Boolean)); box.appendChild(d); }, note = t => { const d = el('div', 'plfoot'); d.appendChild(el('span', '', t)); box.appendChild(d); };
-  const apk = main => { const a = el('a', 'btn' + (main ? ' primary' : ''), 'Tải file APK (' + APK.mb + ' MB)'); a.href = APK.file; a.download = 'la-vi-em.apk'; a.style.padding = '0 16px'; return a; };
+  const apk = main => { const a = el('a', 'btn' + (main ? ' primary' : ''), 'Tải file APK (' + APK.mb + ' MB)'); a.href = APK.file + '?v=' + APK.v; a.download = 'la-vi-em.apk'; a.style.padding = '0 16px'; return a; };
   const inst = t => { if (!instEvt) return null; const b = el('button', 'primary', t); b.type = 'button'; b.onclick = () => $('offInst').click(); return b; }; box.innerHTML = '';
   $('appSub').textContent = isApp() ? 'Bạn đang dùng bản app rồi.' : isAndroid ? 'App cho Android' : isIOS ? 'App cho iPhone, iPad' : 'App cho máy tính và điện thoại';
   if (inOtherApp){ note('Bạn đang mở web trong ' + (isIOS ? 'ứng dụng khác. Hãy bấm ⋯ rồi mở bằng Safari để cài app.' : 'ứng dụng khác. Hãy bấm ⋯ rồi mở bằng Chrome để tải app.')); return; }
@@ -1569,9 +1591,13 @@ function renderApp(){
     if (!isApp()){ head('Cài trên iPhone'); step('Mở web bằng Safari.', 'Bấm nút Chia sẻ (ô vuông có mũi tên lên).', 'Chọn “Thêm vào MH chính”, rồi bấm Thêm.'); }
     note('iPhone không cài được file APK, APK chỉ dành cho Android. App thêm từ Safari vẫn mở toàn màn hình và nghe offline như app thường.'); return;
   }
+  if (APP){
+    const v = APP.version(); note('Phiên bản app: ' + v + '. Nhạc, lời và nền mới trên web sẽ tự có trong app.');
+    if (parseFloat(v) < parseFloat(APK.v)){ head('Có bản app mới ' + APK.v); acts(apk(true)); note('Tải về rồi cài đè lên, nhạc đã tải và cài đặt vẫn giữ nguyên.'); } return;
+  }
   if (isAndroid){
-    if (!isApp()){ head('Cách 1: tải file APK'); acts(apk(!instEvt)); step('Tải xong thì mở file la-vi-em.apk.', 'Máy hỏi thì cho phép “Cài ứng dụng không rõ nguồn gốc”.', 'Nếu Play Protect cảnh báo app lạ, bấm “Chi tiết khác” → “Vẫn cài đặt”.'); if (instEvt){ head('Cách 2: cài thẳng, không cần tải file'); acts(inst('Cài ngay')); } }
-    else acts(apk(false)); note('App dùng Chrome có sẵn trong máy nên rất nhẹ, tự cập nhật theo web, và dùng chung nhạc đã tải với web mở bằng Chrome.'); return;
+    head('Tải app cho Android'); acts(apk(true)); step('Tải xong thì mở file la-vi-em.apk.', 'Máy hỏi thì cho phép “Cài ứng dụng không rõ nguồn gốc”.', 'Nếu Play Protect cảnh báo app lạ, bấm “Chi tiết khác” → “Vẫn cài đặt”.');
+    note('Đây là app riêng, không chạy bằng Chrome: có biểu tượng, bộ nhớ và nút điều khiển nhạc trên màn hình khóa của riêng nó. Nhạc đã tải trong Chrome không tự chuyển sang, hãy mở app rồi tải lại nhạc trong đó.'); return;
   }
   head('Máy tính');
   const redo = () => { head('App vẫn hiện logo cũ, hoặc muốn cài lại?'); step('Mở app, bấm ⋮ ở góc trên → “Gỡ cài đặt Là vì em”.', 'Đừng tích ô xóa dữ liệu, để giữ nhạc đã tải và cài đặt.', 'Mở lại web này bằng Chrome hoặc Edge, vào đúng mục này rồi bấm “Cài lên máy tính này”.'); };
