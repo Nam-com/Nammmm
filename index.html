@@ -19,6 +19,7 @@
 --btn:rgba(255,255,255,.08);--btn-h:rgba(255,255,255,.18);--dlg:#0e1124;--ta:#080a1a;--code:rgba(255,255,255,.1);--backdrop:rgba(2,3,10,.75);--act:rgba(139,123,255,.2);--hover:rgba(255,255,255,.07);--track:rgba(255,255,255,.2);--thumb-glow:rgba(94,231,255,.8);
 --rep:#5ee7ff;--rep-bg:rgba(94,231,255,.15);--rep-bd:rgba(94,231,255,.5);--primary-fg:#0b0720;--ring:rgba(150,215,255,.75);--glow1:rgba(139,123,255,.55);--cur:#fff;--glow:rgba(255,255,255,.4);--page:radial-gradient(ellipse at 72% 18%,#14204a 0%,#080c22 45%,#02030a 100%)}
 html[data-bg="galaxy"]{--page:radial-gradient(ellipse at 72% 18%,rgba(0,170,200,.16),transparent 55%),radial-gradient(ellipse at 18% 82%,rgba(190,30,140,.18),transparent 55%),#05030f}
+html[data-bg="anime"]{--page:linear-gradient(180deg,#1a1450 0%,#47308c 26%,#9a4a96 46%,#150d33 74%);--acc:#ff7eb6;--acc2:#ffc4dc;--rep:#ffc4dc;--rep-bg:rgba(255,126,182,.2);--rep-bd:rgba(255,170,206,.6);--dlg:#1d1238;--ta:#130b28;--act:rgba(255,126,182,.2);--ring:rgba(255,196,220,.85);--glow1:rgba(255,126,182,.5);--primary-fg:#35102a;--mute:rgba(255,232,244,.74)}
 html[data-bg="black"]{--page:linear-gradient(180deg,#1c1c1c 0%,#0b0b0b 50%,#000 100%)}
 *{box-sizing:border-box;touch-action:manipulation} /* chạm nhanh 2 lần không phóng to trang */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -185,7 +186,7 @@ body.playing .eq i{animation-play-state:running}
 .prev{margin:10px 16px 0;padding:18px 10px;border-radius:16px;background:rgba(0,0,0,.4);overflow:hidden;cursor:pointer}
 .prev .line{width:auto;max-width:none;margin:0 auto;padding:0;font-size:26px;text-align:center;cursor:pointer}
 .sech{margin:12px 18px 0;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 16px 4px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px 16px 4px}
 .seg button{flex-direction:column;gap:6px;min-height:68px;padding:8px 4px;border-radius:16px;font-size:12.5px;line-height:1.2;text-align:center}
 .seg button i{display:block;width:34px;height:34px;border-radius:50%;border:2px solid var(--bd)}
 .seg button[aria-checked="true"]{border-color:#fff;background:var(--act);box-shadow:0 0 0 2px rgba(94,231,255,.55)}
@@ -277,13 +278,36 @@ input[type=color]{width:46px;height:38px;padding:2px;border:1px solid var(--bd);
 @keyframes dlSpin{to{transform:rotate(360deg)}}
 #plist li.na .plmain{opacity:.42}
 
+/* ---- Nền Anime: chữ rõ hơn trên trời sáng, mèo nghe nhạc ---- */
+html[data-bg="anime"] .line{color:rgba(255,255,255,.78);text-shadow:0 1px 3px rgba(40,14,70,.75),0 2px 16px rgba(40,14,70,.8)}
+html[data-bg="anime"] .line.past{color:rgba(255,255,255,.55)}
+html[data-bg="anime"] .line.cur{color:var(--cur)}
+html[data-bg="anime"] .bar{position:relative}
+#cat{position:absolute;z-index:3;left:14px;bottom:calc(100% - 9px);max-width:none;margin:0;width:84px;height:70px;min-height:0;padding:0;border:0;border-radius:20px;background:none}
+#cat:hover{background:none}
+#cat svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 8px rgba(20,6,40,.45))}
+#cat .head{transform-origin:55px 62px}#cat .tail{transform-origin:82px 80px;animation:catTail 2.6s ease-in-out infinite}
+#cat .open{display:none}body.playing #cat .open{display:block}body.playing #cat .shut{display:none}
+#cat .head{animation:catBreath 3.4s ease-in-out infinite}body.playing #cat .head{animation:catNod .62s ease-in-out infinite}
+#cat.hop svg{animation:catHop .5s cubic-bezier(.3,1.4,.5,1)}
+#cat i{position:absolute;font-style:normal;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(40,14,70,.8);opacity:0;pointer-events:none}
+#cat .z{left:74px;top:2px;font-size:14px;animation:catZ 3.4s ease-out infinite}#cat .z+.z{animation-delay:1.7s;font-size:18px}
+#cat .n{left:78px;top:6px;font-size:17px;color:#ffd3e6;animation:catZ 1.9s ease-out infinite}#cat .n+.n{animation-delay:.95s}
+body.playing #cat .z,body:not(.playing) #cat .n{display:none}
+@keyframes catNod{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(5deg) translateY(2.5px)}}
+@keyframes catBreath{0%,100%{transform:translateY(1px)}50%{transform:translateY(3px)}}
+@keyframes catTail{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(12deg)}}
+@keyframes catHop{0%{transform:scale(1.08,.88)}40%{transform:translateY(-16px) scale(.95,1.08)}100%{transform:none}}
+@keyframes catZ{0%{opacity:0;transform:translate(0,6px) scale(.6)}30%{opacity:.95}100%{opacity:0;transform:translate(16px,-26px) scale(1.1)}}
+@media (max-height:520px){#cat{display:none}}
+
 /* ---- Giáng sinh ---- */
 #xmas{position:fixed;inset:0;z-index:-1;width:100%;height:calc(100% + var(--gap,0px));pointer-events:none}
 .cover .hat{display:none;position:absolute;z-index:2;left:-19%;top:-41%;width:86%;height:auto;transform:rotate(-17deg);pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
 html.xm-hat .cover .hat{display:block}
 html.xm-lights header{padding-top:38px}
 html.xm-snow .tools button,html.xm-snow .pill,html.xm-snow .vol .spd,html.xm-snow .vol .slp{-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
-@media (min-width:900px){.bar{position:relative}.vol{position:absolute;right:32px;top:22px;margin:0;width:230px}.pills{position:absolute;left:32px;top:21px;margin:0;max-width:calc(50% - 180px)}}
+@media (min-width:900px){.bar{position:relative}.vol{position:absolute;right:32px;top:22px;margin:0;width:230px}.pills{position:absolute;left:32px;top:21px;margin:0;max-width:calc(50% - 180px)}#cat{left:44px;bottom:calc(100% - 27px);width:104px;height:87px}}
 @media (max-width:639px){#plist .plact{width:36px;min-width:36px}#plist.haslib li{gap:0}#plist.haslib .plact{width:32px;min-width:32px;padding:0}#plist.haslib .plmain{padding-right:4px}#plDlg,#phDlg,#bgDlg,#spdDlg,#slpDlg,#catDlg,#loopDlg,#offDlg{margin:auto 0 0;width:100%;max-width:none;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}.tools{gap:6px}.tools button{min-width:42px;min-height:42px}}
 @media (min-width:640px){.lbl{display:inline}.tools button{padding:0 16px}h1{font-size:18px}.cover.has-photo{width:62px;height:62px}header{padding:16px 24px}html.xm-lights header{padding-top:42px}}
 @media (min-width:900px){.line{font-size:clamp(34px,3.6vw,56px)}.bar{padding:10px 32px 24px}}
@@ -318,6 +342,7 @@ html.xm-snow .tools button,html.xm-snow .pill,html.xm-snow .vol .spd,html.xm-sno
   <span id="syncdone" style="display:contents" hidden><a id="dl" class="btn primary" download="la-vi-em.lrc">Tải file .lrc</a><button id="closesync">Đóng</button></span>
 </div>
 <div class="bar">
+  <button id="cat" type="button" aria-label="Mèo nghe nhạc" title="Chạm vào mèo" hidden><svg viewBox="0 0 110 92" aria-hidden="true"><g stroke="#3a2150" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path class="tail" d="M80 80c16 2 24-8 20-20-2-6-9-6-9 0 1 7-4 10-12 9" fill="#fff6ee"/><path d="M28 88c-3-18 5-30 27-30s31 12 28 30z" fill="#fff6ee"/><g class="head"><path d="M24 30C21 15 23 6 27 5c4 0 11 6 15 12M86 30c3-15 1-24-3-25-4 0-11 6-15 12" fill="#fff6ee"/><path d="M28 21c-1-6 0-9 1-9s4 3 7 6M82 21c1-6 0-9-1-9s-4 3-7 6" fill="#ffb3cf" stroke="none"/><path d="M55 13c21 0 34 11 34 27S76 66 55 66 21 56 21 40s13-27 34-27z" fill="#fff6ee"/><path d="M55 13c6 0 11 1 15 3-2 6-8 9-15 9s-13-3-15-9c4-2 9-3 15-3z" fill="#ffc98f" stroke="none"/><path d="M20 38C20 16 36 7 55 7s35 9 35 31" fill="none" stroke="#3a2150" stroke-width="7.5"/><path d="M20 38C20 16 36 7 55 7s35 9 35 31" fill="none" stroke="#ff7eb6" stroke-width="3.2"/><rect x="12" y="33" width="13" height="21" rx="6.5" fill="#ff7eb6"/><rect x="85" y="33" width="13" height="21" rx="6.5" fill="#ff7eb6"/><path d="M16 38v8M94 38v8" stroke="#ffd3e6" stroke-width="2.4"/><g class="open"><path d="M35 44c1-5 9-5 10 0M65 44c1-5 9-5 10 0" fill="none" stroke-width="3"/></g><g class="shut"><path d="M35 42c1 4 9 4 10 0M65 42c1 4 9 4 10 0" fill="none" stroke-width="2.6"/></g><path d="M50.5 50.5c2 3 4.5 2 4.5-.5 0 2.5 2.5 3.5 4.5 .5" fill="none" stroke-width="2.2"/><path d="M53 47.5h4l-2 2z" fill="#ff7eb6" stroke="#ff7eb6" stroke-width="1.5"/><ellipse cx="33" cy="51" rx="4.6" ry="2.7" fill="#ffb3cf" stroke="none"/><ellipse cx="77" cy="51" rx="4.6" ry="2.7" fill="#ffb3cf" stroke="none"/></g><path d="M43 88c0-7 9-7 9 0M59 88c0-7 9-7 9 0" fill="#fff6ee"/></g></svg><i class="z" aria-hidden="true">z</i><i class="z" aria-hidden="true">z</i><i class="n" aria-hidden="true">♪</i><i class="n" aria-hidden="true">♫</i></button>
   <div class="pills">
     <button id="loopBtn" class="pill" type="button" aria-haspopup="dialog"></button>
     <button id="offBtn" class="pill" type="button" aria-haspopup="dialog"></button>
@@ -370,7 +395,16 @@ html.xm-snow .tools button,html.xm-snow .pill,html.xm-snow .vol .spd,html.xm-sno
       <button type="button" role="radio" data-s="solar"><i style="background:radial-gradient(circle at 70% 35%,#ffc861 0 9%,transparent 10%),radial-gradient(circle at 30% 70%,#4aa3ff 0 6%,transparent 7%),radial-gradient(ellipse at 72% 18%,#14204a,#02030a)"></i>Hệ mặt trời</button>
       <button type="button" role="radio" data-s="galaxy"><i style="background:conic-gradient(from 0deg,#05030f,#7850ff 20%,#05030f 40%,#ff50aa 60%,#05030f 80%,#7850ff)"></i>Thiên hà</button>
       <button type="button" role="radio" data-s="black"><i style="background:linear-gradient(180deg,#1c1c1c,#000)"></i>Đen tĩnh</button>
+      <button type="button" role="radio" data-s="anime"><i style="background:radial-gradient(circle at 78% 62%,#ffb3d2 0 20%,transparent 21%),radial-gradient(circle at 32% 60%,#fff0c9 0 11%,transparent 12%),linear-gradient(180deg,#2a1c68,#9a4a96 48%,#ff9f8a 68%,#150d33 70%)"></i>Anime</button>
     </div>
+    <div id="anRow" hidden>
+      <div class="sech">Khung cảnh</div>
+      <div class="chips" id="anSky" role="radiogroup" aria-label="Khung cảnh anime"></div>
+      <div class="switchrow"><span>Cánh hoa anh đào rơi</span><button class="switch" type="button" role="switch" data-a="petals" aria-checked="true" aria-label="Cánh hoa anh đào rơi"></button></div>
+      <div class="switchrow"><span>Mèo nghe nhạc</span><button class="switch" type="button" role="switch" data-a="cat" aria-checked="true" aria-label="Mèo nghe nhạc"></button></div>
+      <div class="plfoot"><span>Khi phát nhạc mèo nhún theo, khi dừng thì mèo ngủ. Chạm vào mèo thử xem.</span></div>
+    </div>
+    <div id="colorRow">
     <div class="custom" id="solarRow"><button id="solarMove" type="button" class="primary">Kéo thả hệ mặt trời</button></div>
     <div class="sech">Màu nền</div>
     <div id="swgrid"></div>
@@ -380,6 +414,7 @@ html.xm-snow .tools button,html.xm-snow .pill,html.xm-snow .vol .spd,html.xm-sno
       <button id="bgReset" type="button">Mặc định</button>
     </div>
     <div class="plfoot"><span>Chọn màu có sẵn hoặc tự pha hai màu. Màu càng đậm thì lời càng dễ đọc. “Mặc định” trả về màu riêng của từng kiểu nền.</span></div>
+    </div>
   </div>
 
   <div class="panel" id="pTxt" hidden>
@@ -493,6 +528,7 @@ const REDUCE = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const audio = $('audio'), stage = $('stage'), seek = $('seek'), playBtn = $('play');
 let lines = [], curIdx = -1, demo = {on:false, t:0, last:0}, playlist = [], cur = -1, repeat = 'all', shuffle = false, sOrder = [], dragging = false, queue = [];
 let photos = [], avatarKey = '', bgOn = true, bgTimer = 0, bgI = 0, bgFlip = 0, heartsOn = true;
+let anime = {sky: 'dusk', petals: true, cat: true}; // kiểu nền Anime: khung cảnh, hoa rơi, mèo nghe nhạc
 let xm = {on: true, snow: true, lights: true, hat: true, sleigh: true, burst: true, amt: 1}; // hiệu ứng Giáng sinh
 let lastIn = null; // bài gần nhất thuộc thể loại đang lặp (để nghe xong bài chờ thì quay lại đúng chỗ)
 
@@ -1498,7 +1534,7 @@ function cuteBurst(elm){
 }
 
 // ---------- Nền động: hệ mặt trời / thiên hà (đen tĩnh thì tắt canvas) ----------
-let spaceKick = null, solarApi = null;
+let spaceKick = null, solarApi = null, animeSkies = null;
 (function(){
   const cv = $('space'), g = cv.getContext('2d'), D = Math.min(window.devicePixelRatio || 1, 1.5), TAU = Math.PI * 2, html = document.documentElement;
   const TILT = -0.3, SQ = 0.34, cT = Math.cos(TILT), sT = Math.sin(TILT);
@@ -1575,6 +1611,93 @@ let spaceKick = null, solarApi = null;
     if (editing){ g.save(); g.setLineDash([7 * D, 6 * D]); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1.6 * D; g.beginPath(); g.arc(sx, sy, R * 2.3, 0, TAU); g.stroke(); g.restore(); }
     items.filter(i => i.front).forEach(i => drawPlanet(i.p, i.x, i.y));
   }
+  const SKIES = {
+    dusk: {name: 'Hoàng hôn', star: .55, sky: [[0, '#1a1450'], [.36, '#47308c'], [.62, '#9a4a96'], [.82, '#ee7f86'], [1, '#ffc79a']], cloud: ['#6d419c', '#c572ac', '#ffc4c4'], sun: '#fff0c9', glow: 'rgba(255,214,150,.6)', far: '#6d4390', mid: '#3f2768', light: '#ffd98a', hill: '#3a2166', near: '#150d33', trunk: '#241440', bloom: ['#a94f92', '#f08bb8', '#ffd0e2'], rim: '#ffb59a'},
+    night: {name: 'Đêm trăng', star: 1, moon: 1, sky: [[0, '#050a2a'], [.5, '#13276a'], [.82, '#3a5cae'], [1, '#7ea3de']], cloud: ['#1a2c6b', '#34529e', '#86a8e2'], sun: '#fbf6dc', glow: 'rgba(220,232,255,.42)', far: '#24397c', mid: '#15245a', light: '#ffe08f', hill: '#16255c', near: '#070d28', trunk: '#0e1638', bloom: ['#5a4a96', '#a87cc4', '#f2c3e2'], rim: '#a9c6ff'},
+    dawn: {name: 'Bình minh', star: .25, sky: [[0, '#2b3f8f'], [.36, '#5a6fc4'], [.64, '#b38fd0'], [.84, '#ffb0b4'], [1, '#ffe3b8']], cloud: ['#7f7ac8', '#c9a2da', '#ffdfe2'], sun: '#fffbe6', glow: 'rgba(255,236,190,.7)', far: '#8a7ac0', mid: '#54508f', light: '#fff0b8', hill: '#443f80', near: '#1c1b45', trunk: '#33264f', bloom: ['#c46aa2', '#ffa3c8', '#ffe2ee'], rim: '#ffd9b0'}
+  };
+  // ---- Khung cảnh anime: trời, mây, đồi, hoa anh đào… vẽ bằng code, không dùng ảnh ----
+  const cvs = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+  let scene = null, petals = [], seed = 1;
+  const sr = (a, b) => { seed = seed * 16807 % 2147483647; return a + seed / 2147483647 * (b - a); }; // ngẫu nhiên cố định: vẽ lại vẫn ra đúng cảnh cũ
+  // Cụm tròn tô ba lớp màu kiểu phim hoạt hình (tối, vừa, sáng), dùng cho cả mây lẫn tán hoa
+  function puff(x, balls, cols){
+    [[0, 0, 1], [-.1, -.17, .86], [-.2, -.36, .6]].forEach(([ox, oy, k], i) => { x.fillStyle = cols[i]; x.globalCompositeOperation = i ? 'source-atop' : 'source-over'; balls.forEach(([a, b, r]) => { x.beginPath(); x.arc(a + ox * r, b + oy * r, r * k, 0, TAU); x.fill(); }); });
+    x.globalCompositeOperation = 'source-over';
+  }
+  function cloud(w, h, cols, sd){
+    const c = cvs(w, h), x = c.getContext('2d'), n = Math.round(9 + w / h * 4), balls = []; seed = sd;
+    const pk = sr(.3, .7);
+    for (let i = 0; i < n; i++){
+      const u = (i + .5) / n, e = Math.pow(Math.max(0, 1 - Math.abs(u - pk) / (u < pk ? pk : 1 - pk)), .75), r = h * (.1 + .15 * e) * sr(.8, 1.25);
+      balls.push([w * (.08 + .84 * u), h * .8 - r * .4, r * 1.05], [w * (.08 + .84 * u) + sr(-.3, .3) * r, h * .78 - e * h * .5 * sr(.45, 1), r]);
+      if (e > .5) balls.push([w * (.08 + .84 * u), h * .62 - e * h * .16, r * 1.15]);
+    }
+    puff(x, balls, cols);
+    const g4 = x.createLinearGradient(0, h * .2, 0, h * .84); g4.addColorStop(0, cols[0] + '00'); g4.addColorStop(1, cols[0]); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = .8; x.fillStyle = g4; x.fillRect(0, 0, w, h); x.globalAlpha = 1;
+    seed = sd + 3; const mid = balls.filter((_, i) => i % 3 === 1).map(([a, b, r]) => [a, b + r * .55, r * .72]); [[0, 0, 1, cols[0], .35], [-.08, -.2, .86, cols[1], .5]].forEach(([ox, oy, k, c2, al]) => { x.globalAlpha = al; x.fillStyle = c2; x.beginPath(); mid.forEach(([a, b, r]) => { x.moveTo(a + ox * r + r * k, b + oy * r); x.arc(a + ox * r, b + oy * r, r * k, 0, TAU); }); x.fill(); }); x.globalAlpha = 1;
+    const g2 = x.createLinearGradient(0, h * .62, 0, h * .9); g2.addColorStop(0, 'rgba(0,0,0,0)'); g2.addColorStop(1, '#000'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = g2; x.fillRect(0, h * .6, w, h * .4); return c;
+  }
+  function person(x, k, girl, dark, rim){ // nhìn từ phía sau, ngồi trên đồi
+    const body = () => {
+      x.beginPath(); if (girl){ x.moveTo(-11, 3); x.bezierCurveTo(-13, -12, -10, -21, 0, -23); x.bezierCurveTo(10, -21, 13, -12, 16, 3); } else { x.moveTo(-15, 3); x.bezierCurveTo(-17, -14, -15, -23, -4, -26); x.lineTo(4, -26); x.bezierCurveTo(15, -23, 17, -14, 16, 3); } x.closePath(); x.fill();
+      x.beginPath(); x.arc(0, girl ? -32 : -36, girl ? 8 : 8.4, 0, TAU); x.fill();
+      x.beginPath();
+      if (girl){ x.moveTo(-8.6, -34); x.bezierCurveTo(-10, -20, -9.5, -11, -7, -4); x.lineTo(7.5, -4); x.bezierCurveTo(10, -13, 9.5, -22, 8.6, -34); }
+      else { x.moveTo(-9.4, -31); x.bezierCurveTo(-12, -40, -8, -46.5, -2, -46); x.lineTo(-3.5, -49); x.bezierCurveTo(0, -48.5, 2, -47.5, 3, -46); x.bezierCurveTo(9, -45.5, 11.5, -39, 9.4, -31); x.lineTo(7, -28.5); x.lineTo(-7, -28.5); }
+      x.closePath(); x.fill();
+      if (girl){ x.beginPath(); x.moveTo(5, -39); x.lineTo(12.5, -44.5); x.lineTo(12, -37); x.closePath(); x.moveTo(5, -39); x.lineTo(1, -46); x.lineTo(8, -45); x.closePath(); x.fill(); }
+    };
+    x.save(); x.scale(k, k); x.fillStyle = rim; body(); x.translate(girl ? 1.3 : 1.4, 1.2); x.fillStyle = dark; body(); x.restore();
+  }
+  function buildScene(){
+    const s = SKIES[anime.sky] || SKIES.dusk, wide = W > H, u = Math.min(W / 400, H / 760), hy = Math.min(H * (wide ? .8 : .7), document.querySelector('.bar').getBoundingClientRect().top * D - 50 * u); scene = {key: W + 'x' + H + anime.sky, clouds: [], s, u, hy};
+    // trời
+    const b = scene.bg = cvs(W, H), x = b.getContext('2d'); let q = x.createLinearGradient(0, 0, 0, hy + 20 * u); s.sky.forEach(([p, c]) => q.addColorStop(p, c)); x.fillStyle = q; x.fillRect(0, 0, W, H);
+    const lx = W * (wide ? .3 : .24), ly = hy - (s.moon ? H * .43 : 26 * u), R = (s.moon ? 26 : 34) * u; // mặt trời / mặt trăng
+    q = x.createRadialGradient(lx, ly, R * .4, lx, ly, R * (s.moon ? 5 : 8)); q.addColorStop(0, s.glow); q.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = q; x.fillRect(0, 0, W, H);
+    x.fillStyle = s.sun; x.beginPath(); x.arc(lx, ly, R, 0, TAU); x.fill();
+    // mây: lớp xa nhỏ và mờ, lớp gần to
+    const S0 = Math.min(W / 400, u * 1.7);
+    [[.05, .43, 250, 92, 5, .75, .8], [.62, .3, 210, 74, 77, .6, .7], [.3, .6, 340, 120, 19, 1.5, .95], [.92, .56, 300, 128, 41, 1.5, .95], [1.3, .4, 260, 96, 63, .75, .8]].forEach(([px, py, w, h, sd, v, a]) => scene.clouds.push({c: cloud(w * S0, h * S0, s.cloud, sd), x: px * W, y: py * hy, v: v * D, a}));
+    // phía trước: núi xa, thị trấn, cột điện, đồi, cây hoa, hai người
+    const f = scene.fg = cvs(W, H), z = f.getContext('2d');
+    const hill = (c, y0, amp, ph, fq) => { z.fillStyle = c; z.beginPath(); z.moveTo(0, H); for (let i = 0; i <= 60; i++){ const p = i / 60; z.lineTo(p * W, y0 - amp * (Math.sin(p * fq + ph) * .6 + Math.sin(p * fq * 2.3 + ph * 2) * .4)); } z.lineTo(W, H); z.fill(); };
+    hill(s.far, hy + 2 * u, 16 * u, .6, 5); hill(s.mid, hy + 16 * u, 9 * u, 2.4, 7);
+    seed = 9; for (let i = 0, n = Math.round(W / (9 * u)); i < n; i++){ const px = sr(0, W), py = hy + sr(12, 26) * u; z.fillStyle = s.light; z.globalAlpha = sr(.35, .95); z.fillRect(px, py, 1.7 * u, 1.7 * u); } z.globalAlpha = 1;
+    z.strokeStyle = z.fillStyle = s.near; z.lineCap = 'round'; const poles = wide ? [.05, .27, .49] : [.07, .47]; // cột điện
+    poles.forEach((p, i) => { const px = p * W, k = (1 - i * .16) * u, top = hy - 92 * k; z.lineWidth = 3 * k; z.beginPath(); z.moveTo(px, hy + 40 * u); z.lineTo(px, top); z.stroke(); z.lineWidth = 2 * k; [8, 20].forEach(d => { z.beginPath(); z.moveTo(px - 15 * k, top + d * k); z.lineTo(px + 15 * k, top + d * k); z.stroke(); }); });
+    z.lineWidth = .9 * u; [8, 20].forEach(d => [-13, 13].forEach(o => { const pt = poles.map((p, i) => { const k = (1 - i * .16) * u; return [p * W + o * k, hy - 92 * k + d * k]; }); pt.unshift([-40 * u, pt[0][1] - 6 * u]); pt.push([W + 40 * u, hy - 30 * u]); z.beginPath(); z.moveTo(...pt[0]); for (let i = 1; i < pt.length; i++) z.quadraticCurveTo((pt[i - 1][0] + pt[i][0]) / 2, Math.max(pt[i - 1][1], pt[i][1]) + 14 * u, ...pt[i]); z.stroke(); }));
+    const gx = W * (wide ? .8 : .74), gy = hy + 8 * u; // ngọn đồi gần
+    const tx = gx + (wide ? 105 : 70) * u, ty = gy + 8 * u; // cây hoa anh đào
+    z.strokeStyle = s.trunk; z.lineWidth = 13 * u; z.beginPath(); z.moveTo(tx, ty + 8 * u); z.bezierCurveTo(tx - 6 * u, ty - 40 * u, tx + 12 * u, ty - 60 * u, tx - 8 * u, ty - 98 * u); z.stroke(); z.lineWidth = 7 * u; z.beginPath(); z.moveTo(tx, ty - 58 * u); z.bezierCurveTo(tx - 22 * u, ty - 78 * u, tx - 42 * u, ty - 82 * u, tx - 58 * u, ty - 102 * u); z.moveTo(tx + 2 * u, ty - 62 * u); z.lineTo(tx + 34 * u, ty - 104 * u); z.stroke();
+    const tc = cvs(300 * u, 200 * u), t2 = tc.getContext('2d'), balls = []; seed = 23; for (let i = 0; i < 74; i++){ const a = sr(0, TAU), d = Math.sqrt(sr(0, 1)); balls.push([(150 + Math.cos(a) * d * 104) * u, (104 + Math.sin(a) * d * 52 - (1 - d) * 18) * u, sr(11, 23) * u]); }
+    puff(t2, balls, s.bloom); q = t2.createLinearGradient(0, 70 * u, 0, 175 * u); q.addColorStop(0, s.bloom[0] + '00'); q.addColorStop(1, s.bloom[0]); t2.globalCompositeOperation = 'source-atop'; t2.globalAlpha = .6; t2.fillStyle = q; t2.fillRect(0, 0, tc.width, tc.height); t2.globalAlpha = 1; seed = 31; for (let i = 0; i < 120; i++){ t2.globalCompositeOperation = 'source-atop'; t2.fillStyle = i % 3 ? s.bloom[2] : '#fff'; t2.globalAlpha = .55; t2.beginPath(); t2.arc(sr(30, 270) * u, sr(30, 160) * u, sr(.6, 1.5) * u, 0, TAU); t2.fill(); }
+    z.drawImage(tc, tx - 162 * u, ty - 228 * u); scene.tree = [tx, ty - 120 * u, 110 * u];
+    q = z.createLinearGradient(0, gy, 0, H); q.addColorStop(0, s.hill); q.addColorStop(.3, s.near); q.addColorStop(1, s.near); z.fillStyle = q; z.beginPath(); z.moveTo(0, H); z.lineTo(0, hy + 52 * u); z.bezierCurveTo(W * .3, hy + 50 * u, gx - 130 * u, gy + 2 * u, gx, gy); z.bezierCurveTo(gx + 70 * u, gy, W, hy + 14 * u, W, hy + 16 * u); z.lineTo(W, H); z.fill();
+    z.save(); z.translate(gx - 22 * u, gy + 2 * u); person(z, 1.25 * u, false, s.near, s.rim); z.translate(26 * u, 1.5 * u); z.rotate(-.2); person(z, 1.17 * u, true, s.near, s.rim); z.restore();
+    seed = 5; z.strokeStyle = s.near; z.lineWidth = 1.3 * u; for (let i = 0; i < 70; i++){ const p = sr(-1, 1), px = gx + p * 120 * u, py = gy + Math.abs(p) ** 1.8 * (p < 0 ? 16 : 5) * u + 3 * u; z.beginPath(); z.moveTo(px, py); z.lineTo(px + sr(-3, 3) * u, py - sr(4, 9) * u); z.stroke(); } // cỏ
+    // cánh hoa
+    scene.petal = ['#ffd3e6', '#ffb3d2', '#fff0f6'].map(col => { const c = cvs(24, 24), g3 = c.getContext('2d'); g3.fillStyle = col; g3.beginPath(); g3.moveTo(12, 22); g3.bezierCurveTo(1, 15, 3, 4, 10, 2.5); g3.lineTo(12, 6); g3.lineTo(14, 2.5); g3.bezierCurveTo(21, 4, 23, 15, 12, 22); g3.fill(); return c; });
+    petals = Array.from({length: Math.round(Math.max(16, Math.min(38, W / D / 26)))}, () => mkPetal(true));
+  }
+  function mkPetal(any){ // rơi từ tán cây hoặc từ trên trời
+    const [tx, ty, r] = scene.tree, tree = Math.random() < .55; const o = tree ? {x: tx + rnd(-r, r), y: ty + rnd(-.2, .4) * r} : {x: rnd(.1, 1.3) * W, y: rnd(-40, -10) * D};
+    if (any){ const k = Math.random(); o.x -= k * W * .5; o.y += k * H * .6; }
+    return Object.assign(o, {r: rnd(3.5, 6.5) * D, v: rnd(16, 34) * D, w: rnd(12, 34) * D, p: rnd(0, TAU), f: rnd(.8, 1.8), rot: rnd(0, TAU), vr: rnd(-1.3, 1.3), k: Math.random() * 3 | 0, al: rnd(.65, 1)});
+  }
+  function drawAnime(t, dt, playing){
+    if (!scene || scene.key !== W + 'x' + H + anime.sky) buildScene();
+    const s = scene.s; speed += ((playing ? 1.7 : 1) - speed) * Math.min(1, dt * 2); g.drawImage(scene.bg, 0, 0);
+    const n = Math.round(stars.length * s.star); for (let i = 0; i < n; i++){ const o = stars[i], y = o.y / H * scene.hy * .7; g.globalAlpha = (.25 + .75 * Math.abs(Math.sin(t / 1000 * o.f + o.p))) * (1 - y / (scene.hy * .72)); g.fillStyle = '#fff'; g.beginPath(); g.arc(o.x, y, o.r, 0, TAU); g.fill(); }
+    for (const c of scene.clouds){ c.x -= c.v * dt * 4 * speed; if (c.x < -c.c.width) c.x = W + rnd(0, .3) * W; g.globalAlpha = c.a; g.drawImage(c.c, c.x, c.y); }
+    g.globalAlpha = 1; g.drawImage(scene.fg, 0, 0);
+    if (anime.petals) for (const o of petals){
+      o.y += o.v * dt * speed; o.x -= (o.w + Math.sin(t / 1000 * o.f + o.p) * 22 * D) * dt * speed; o.rot += o.vr * dt; if (o.y > H + 12 * D || o.x < -14 * D) Object.assign(o, mkPetal(false));
+      g.save(); g.globalAlpha = o.al; g.translate(o.x, o.y); g.rotate(o.rot); g.scale(.35 + .65 * Math.abs(Math.cos(t / 1000 * o.f * 1.5 + o.p)), 1); g.drawImage(scene.petal[o.k], -o.r, -o.r, o.r * 2, o.r * 2); g.restore();
+    }
+    g.globalAlpha = 1;
+  }
   // Bay xuyên vũ trụ, xoáy thiên hà (như bản v3)
   function drawGalaxy(t, dt, playing){
     const cx = W / 2, cy = H / 2, R = Math.hypot(W, H) / 2;
@@ -1596,7 +1719,7 @@ let spaceKick = null, solarApi = null;
     const dt = REDUCE ? 0 : Math.min(.05, (t - last) / 1000 || .016); last = t;
     const playing = document.body.classList.contains('playing');
     g.clearRect(0, 0, W, H);
-    if (html.dataset.bg === 'galaxy') drawGalaxy(t, dt, playing); else drawSolar(t, dt, playing);
+    if (html.dataset.bg === 'galaxy') drawGalaxy(t, dt, playing); else if (html.dataset.bg === 'anime') drawAnime(t, dt, playing); else drawSolar(t, dt, playing);
     if (!REDUCE){
       if (!shoot && t > nextShoot){ const a = rnd(.35, .75); shoot = {x: rnd(.3, 1) * W, y: rnd(0, .4) * H, vx: -Math.cos(a) * 15 * D, vy: Math.sin(a) * 15 * D, life: 1}; }
       if (shoot){
@@ -1609,6 +1732,7 @@ let spaceKick = null, solarApi = null;
     }
     requestAnimationFrame(frame);
   }
+  animeSkies = Object.entries(SKIES).map(([k, v]) => [k, v.name]);
   spaceKick = () => { if (running || html.dataset.bg === 'black') return; running = true; last = performance.now(); requestAnimationFrame(frame); };
   resize(); addEventListener('resize', resize); spaceKick();
 })();
@@ -1642,7 +1766,7 @@ let spaceKick = null, solarApi = null;
 
 // ---------- Kiểu nền, màu nền, hiệu ứng tim ----------
 const root = document.documentElement;
-const STYLES = {solar: {a: '#14204a', b: '#02030a'}, galaxy: {a: '#2a1456', b: '#05030f'}, black: {a: '#1c1c1c', b: '#000000'}};
+const STYLES = {solar: {a: '#14204a', b: '#02030a'}, galaxy: {a: '#2a1456', b: '#05030f'}, black: {a: '#1c1c1c', b: '#000000'}, anime: {a: '#47308c', b: '#150d33'}};
 const BGS = [
   ['Vũ trụ', '#14204a', '#02030a'], ['Tím đêm', '#2a1456', '#05030f'], ['Tím mộng mơ', '#4b2a8f', '#0a0420'], ['Hồng đào', '#c2417a', '#2a0718'],
   ['Hồng anh đào', '#f472b6', '#4c0519'], ['Hồng phấn', '#e58bb8', '#4a1a3a'], ['Đỏ rượu vang', '#b3202f', '#1a0307'], ['Lửa', '#ff5f2e', '#2a0505'],
@@ -1676,17 +1800,29 @@ function clearBgColors(save){
   if (save){ try{ localStorage.removeItem('lve-bg'); }catch(e){} }
 }
 function setStyle(st, save){
-  if (!STYLES[st]) st = 'solar';
+  if (!STYLES[st]) st = 'anime';
   bgStyle = st; root.dataset.bg = st; syncDefaults();
   document.querySelectorAll('#styleSeg button').forEach(b => b.setAttribute('aria-checked', b.dataset.s === st));
   if (spaceKick) spaceKick();
-  $('solarRow').hidden = st !== 'solar';
+  $('solarRow').hidden = st !== 'solar'; $('anRow').hidden = st !== 'anime'; $('colorRow').hidden = st === 'anime'; $('cat').hidden = st !== 'anime' || !anime.cat;
   if (save){ try{ localStorage.setItem('lve-style', st); }catch(e){} }
 }
 function setHearts(v, save){
   heartsOn = v; $('heartsBtn').setAttribute('aria-checked', v);
   if (save){ try{ localStorage.setItem('lve-hearts', v ? '1' : '0'); }catch(e){} }
 }
+// Nền Anime: khung cảnh, hoa rơi, mèo
+(function(){
+  try{ const j = JSON.parse(localStorage.getItem('lve-anime') || 'null'); if (j) Object.keys(anime).forEach(k => { if (typeof j[k] === typeof anime[k]) anime[k] = j[k]; }); }catch(e){}
+  const paint = save => {
+    document.querySelectorAll('#anSky button').forEach(b => b.setAttribute('aria-checked', b.dataset.k === anime.sky)); document.querySelectorAll('#anRow .switch').forEach(b => b.setAttribute('aria-checked', anime[b.dataset.a]));
+    $('cat').hidden = root.dataset.bg !== 'anime' || !anime.cat; if (save){ try{ localStorage.setItem('lve-anime', JSON.stringify(anime)); }catch(e){} }
+  };
+  animeSkies.forEach(([k, n]) => { const b = el('button', '', n); b.type = 'button'; b.dataset.k = k; b.setAttribute('role', 'radio'); b.onclick = () => { anime.sky = k; paint(true); }; $('anSky').appendChild(b); });
+  document.querySelectorAll('#anRow .switch').forEach(b => { b.onclick = () => { anime[b.dataset.a] = !anime[b.dataset.a]; paint(true); }; });
+  $('cat').onclick = () => { const c = $('cat'); cuteBurst(c); c.classList.remove('hop'); void c.offsetWidth; c.classList.add('hop'); };
+  paint(false);
+})();
 (function(){
   const g = $('swgrid');
   BGS.forEach(([n, a, b]) => {
@@ -1694,8 +1830,8 @@ function setHearts(v, save){
     const i = document.createElement('i'); i.style.background = 'linear-gradient(135deg,' + a + ',' + b + ')';
     x.append(i, el('span', '', n)); x.onclick = () => setBgColors(a, b, true); g.appendChild(x);
   });
-  let saved = null, st = 'solar', hearts = true;
-  try{ saved = JSON.parse(localStorage.getItem('lve-bg')); st = localStorage.getItem('lve-style') || 'solar'; hearts = localStorage.getItem('lve-hearts') !== '0'; }catch(e){}
+  let saved = null, st = 'anime', hearts = true; // kiểu nền mặc định khi máy chưa chọn lần nào
+  try{ saved = JSON.parse(localStorage.getItem('lve-bg')); st = localStorage.getItem('lve-style') || 'anime'; hearts = localStorage.getItem('lve-hearts') !== '0'; }catch(e){}
   setStyle(st, false); setHearts(hearts, false);
   if (saved && /^#[0-9a-f]{6}$/i.test(saved.a) && /^#[0-9a-f]{6}$/i.test(saved.b)) setBgColors(saved.a, saved.b, false);
   document.querySelectorAll('#styleSeg button').forEach(b => { b.onclick = () => setStyle(b.dataset.s, true); });
