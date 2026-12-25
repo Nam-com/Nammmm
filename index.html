@@ -264,6 +264,9 @@ input[type=color]{width:46px;height:38px;padding:2px;border:1px solid var(--bd);
 .offrow b{display:block}
 .offrow span{color:var(--mute);font-size:13px}
 #offActs{flex-wrap:wrap;padding-top:10px}
+.apphero{display:flex;align-items:center;gap:14px;padding:14px 18px 4px}.apphero img{border-radius:18px;flex:none}.apphero b{display:block;font-size:18px}.apphero span{color:var(--mute);font-size:13.5px}
+.steps{margin:0;padding:8px 18px 4px 38px;font-size:14px;line-height:1.5;color:var(--mute)}.steps li{margin-bottom:6px}
+@media (max-width:420px){.tabs button{padding:0 4px;font-size:12.5px}}
 .dlrow{display:flex;align-items:center;gap:12px;padding:8px 18px;font-size:14px}
 .dlrow>div{flex:1;min-width:0}
 .dlrow>i{width:12px;height:12px;border-radius:50%;background:var(--cc,#8a8fa3);flex:none}
@@ -406,7 +409,7 @@ html.xm-snow .tools button,html.xm-snow .pill,html.xm-snow .vol .spd,html.xm-sno
 
 <dialog id="bgDlg" aria-label="Tùy chỉnh giao diện">
   <div class="plhead"><h2>Tùy chỉnh</h2><button id="bgClose" class="ico" aria-label="Đóng"></button></div>
-  <div class="tabs" role="tablist"><button type="button" role="tab" data-t="bg">Nền</button><button type="button" role="tab" data-t="txt">Lời hát</button><button type="button" role="tab" data-t="xm">Giáng sinh</button></div>
+  <div class="tabs" role="tablist"><button type="button" role="tab" data-t="bg">Nền</button><button type="button" role="tab" data-t="txt">Lời hát</button><button type="button" role="tab" data-t="xm">Giáng sinh</button><button type="button" role="tab" data-t="app" id="tabApp">Tải app</button></div>
 
   <div class="panel" id="pBg">
     <div class="sech">Kiểu nền</div>
@@ -459,6 +462,11 @@ html.xm-snow .tools button,html.xm-snow .pill,html.xm-snow .vol .spd,html.xm-sno
     <div class="chips" id="fxChips" role="radiogroup" aria-label="Hiệu ứng chuyển câu"></div>
     <div class="switchrow"><span>Tim bay lên khi sang câu mới</span><button id="heartsBtn" class="switch" type="button" role="switch" aria-checked="true" aria-label="Hiệu ứng tim"></button></div>
     <div class="plfoot"><span>Hiệu ứng chạy đúng lúc câu hát đến mốc thời gian trong file lời. Bấm khung xem thử để xem lại.</span></div>
+  </div>
+
+  <div class="panel" id="pApp" hidden>
+    <div class="apphero"><img src="icon-v2-192.png" alt="" width="72" height="72"><div><b>Là vì em</b><span id="appSub"></span></div></div>
+    <div id="appBody"></div>
   </div>
 
   <div class="panel" id="pXm" hidden>
@@ -1542,8 +1550,28 @@ async function renderOff(){
   $('offNote').textContent = (job ? 'Đang tải ' + job.ok + '/' + (job.ok + left) + ' bài. Cứ nghe tiếp, nhưng đừng đóng trang hay khóa máy cho đến khi xong.' : dlMsg ? dlMsg : lib ? 'Bật công tắc để tải cả thể loại, nên dùng Wi-Fi. Bài mới thêm vào thể loại đó sẽ tự tải khi bạn mở trang.' : !kept && isWeb() ? 'Khi máy gần đầy, trình duyệt có thể tự xóa nhạc. Nên cài thành ứng dụng, hoặc bấm “Xuất sao lưu” trong Danh sách.' : 'Tắt mạng rồi mở lại trang để thử.')
     + (est && est.usage > 1048576 ? ' Đang dùng ' + sizeTxt(est.usage) + ' bộ nhớ.' : '');
 }
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEvt = e; if ($('offDlg').open) renderOff(); });
-addEventListener('appinstalled', () => { instEvt = null; if ($('offDlg').open) renderOff(); });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEvt = e; if ($('offDlg').open) renderOff(); if (!$('pApp').hidden) renderApp(); });
+addEventListener('appinstalled', () => { instEvt = null; if ($('offDlg').open) renderOff(); if (!$('pApp').hidden) renderApp(); });
+
+// ---------- Tải web về thành app: APK cho Android, hướng dẫn riêng cho iPhone và máy tính ----------
+const APK = {file: 'app/la-vi-em.apk', v: '1.0', mb: '0,4'};
+function renderApp(){
+  const box = $('appBody'), step = (...t) => { const o = el('ol', 'steps'); t.forEach(x => o.appendChild(el('li', '', x))); box.appendChild(o); }, head = t => box.appendChild(el('div', 'sech', t)), acts = (...b) => { const d = el('div', 'custom'); d.append(...b.filter(Boolean)); box.appendChild(d); }, note = t => { const d = el('div', 'plfoot'); d.appendChild(el('span', '', t)); box.appendChild(d); };
+  const apk = main => { const a = el('a', 'btn' + (main ? ' primary' : ''), 'Tải file APK (' + APK.mb + ' MB)'); a.href = APK.file; a.download = 'la-vi-em.apk'; a.style.padding = '0 16px'; return a; };
+  const inst = t => { if (!instEvt) return null; const b = el('button', 'primary', t); b.type = 'button'; b.onclick = () => $('offInst').click(); return b; }; box.innerHTML = '';
+  $('appSub').textContent = isApp() ? 'Bạn đang dùng bản app rồi.' : isAndroid ? 'App cho Android' : isIOS ? 'App cho iPhone, iPad' : 'App cho máy tính và điện thoại';
+  if (inOtherApp){ note('Bạn đang mở web trong ' + (isIOS ? 'ứng dụng khác. Hãy bấm ⋯ rồi mở bằng Safari để cài app.' : 'ứng dụng khác. Hãy bấm ⋯ rồi mở bằng Chrome để tải app.')); return; }
+  if (isIOS){
+    if (!isApp()){ head('Cài trên iPhone'); step('Mở web bằng Safari.', 'Bấm nút Chia sẻ (ô vuông có mũi tên lên).', 'Chọn “Thêm vào MH chính”, rồi bấm Thêm.'); }
+    note('iPhone không cài được file APK, APK chỉ dành cho Android. App thêm từ Safari vẫn mở toàn màn hình và nghe offline như app thường.'); return;
+  }
+  if (isAndroid){
+    if (!isApp()){ head('Cách 1: tải file APK'); acts(apk(!instEvt)); step('Tải xong thì mở file la-vi-em.apk.', 'Máy hỏi thì cho phép “Cài ứng dụng không rõ nguồn gốc”.', 'Nếu Play Protect cảnh báo app lạ, bấm “Chi tiết khác” → “Vẫn cài đặt”.'); if (instEvt){ head('Cách 2: cài thẳng, không cần tải file'); acts(inst('Cài ngay')); } }
+    else acts(apk(false)); note('App dùng Chrome có sẵn trong máy nên rất nhẹ, tự cập nhật theo web, và dùng chung nhạc đã tải với web mở bằng Chrome.'); return;
+  }
+  if (!isApp()){ head('Máy tính'); const b = inst('Cài lên máy tính này'); if (b) acts(b); else step('Mở web bằng Chrome hoặc Edge.', 'Bấm biểu tượng cài đặt ở cuối thanh địa chỉ, hoặc ⋮ → “Cài đặt trang này dưới dạng ứng dụng”.'); }
+  head('Điện thoại Android'); acts(apk(false)); note('Tải file rồi gửi sang điện thoại Android để cài, hoặc mở web này trên điện thoại rồi vào đúng mục này. iPhone không dùng được file APK.');
+}
 addEventListener('offline', () => { offChanged(); goLocal(); flash('Mất mạng, vẫn nghe được các bài đã tải'); });
 addEventListener('online', () => { playlist.forEach(s => { s.fail = 0; }); offChanged(); syncDl(true); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) syncDl(true); });
@@ -2254,7 +2282,8 @@ function setGlow(v, save){
   if (save){ try{ localStorage.setItem('lve-glow', v ? '1' : '0'); }catch(e){} }
 }
 function setTab(t){
-  $('pBg').hidden = t !== 'bg'; $('pTxt').hidden = t !== 'txt'; $('pXm').hidden = t !== 'xm';
+  $('pBg').hidden = t !== 'bg'; $('pTxt').hidden = t !== 'txt'; $('pXm').hidden = t !== 'xm'; $('pApp').hidden = t !== 'app';
+  if (t === 'app') renderApp();
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
   if (t === 'txt') replayPrev();
 }
