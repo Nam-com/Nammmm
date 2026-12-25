@@ -447,6 +447,7 @@ html.xm-snow .tools button,html.xm-snow .pill,html.xm-snow .vol .spd,html.xm-sno
       <div class="sech">Hạt bay</div>
       <div class="chips" id="waFx" role="radiogroup" aria-label="Hạt bay"></div>
       <div class="switchrow"><span>Cho ảnh tĩnh chuyển động</span><button class="switch" type="button" role="switch" data-w="live" aria-checked="true" aria-label="Cho ảnh tĩnh chuyển động"></button></div>
+      <div class="switchrow"><span>Nét cao nhất (4K, tải nặng hơn)</span><button class="switch" type="button" role="switch" data-w="hd" aria-checked="true" aria-label="Nét cao nhất"></button></div>
       <div class="switchrow"><span>Tự đổi ảnh khi sang bài mới</span><button class="switch" type="button" role="switch" data-w="auto" aria-checked="false" aria-label="Tự đổi ảnh khi sang bài mới"></button></div>
     </div>
     <div id="loveRow" style="display:flex;flex-direction:column">
@@ -1969,8 +1970,11 @@ const ANIME = (function(){
 
 // ---------- Nền động: hệ mặt trời / thiên hà (đen tĩnh thì tắt canvas) ----------
 let spaceKick = null, solarApi = null;
+// Độ nét khi vẽ: theo điểm ảnh thật của màn hình (điện thoại thường 2,5–3,5 lần). sharp là mức trần, tự hạ 3 → 2 → 1,5 khi máy vẽ không kịp và nhớ trong 7 ngày.
+let sharp = 3; try{ const j = JSON.parse(localStorage.getItem('lve-sharp') || 'null'); if (j && Date.now() - j.t < 6048e5) sharp = j.v === 2 ? 2 : 1.5; }catch(e){}
+const dprOf = maxPx => { const d = window.devicePixelRatio || 1; return Math.max(Math.min(d, 1.5), Math.min(d, sharp, Math.sqrt(maxPx / (innerWidth * viewH() || 1)))); };
 (function(){
-  const cv = $('space'), g = cv.getContext('2d'), D = Math.min(window.devicePixelRatio || 1, 1.5), TAU = Math.PI * 2, html = document.documentElement;
+  const cv = $('space'), g = cv.getContext('2d'), TAU = Math.PI * 2, html = document.documentElement; let D = 1;
   const TILT = -0.3, SQ = 0.34, cT = Math.cos(TILT), sT = Math.sin(TILT);
   let W = 0, H = 0, S = 1, sx = 0, sy = 0, stars = [], vstars = [], shoot = null, nextShoot = 3000, last = 0, speed = 1, speedV = .07, ang = 0, running = false;
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -1997,8 +2001,15 @@ let spaceKick = null, solarApi = null;
     const wide = innerWidth > 700; sx = W * (wide ? .83 : .5); sy = H * (wide ? .32 : .27);
     if (solar){ sx = W * solar.x; sy = H * solar.y; S *= solar.k; }
   }
+  // Đo nhịp vẽ: chậm hẳn trong hai đợt liền thì hạ độ nét một nấc, còn hơn là giật
+  let calm = 0, paceN = 0, paceT = 0, slow = 0;
+  function pace(t, gap){
+    if (gap <= 0 || gap > 400 || t < calm || D <= Math.min(window.devicePixelRatio || 1, 1.5) + .01){ paceN = paceT = 0; return; }
+    paceT += gap; if (++paceN < 45) return; const avg = paceT / paceN; paceN = paceT = 0; slow = avg > (html.dataset.bg === 'anime' || html.dataset.bg === 'photo' ? 52 : 40) ? slow + 1 : 0;
+    if (slow > 1){ slow = 0; sharp = D > 2.01 ? 2 : 1.5; try{ localStorage.setItem('lve-sharp', JSON.stringify({v: sharp, t: Date.now()})); }catch(e){} resize(); }
+  }
   function resize(){
-    W = cv.width = Math.round(innerWidth * D); H = cv.height = Math.round(viewH() * D); layout();
+    D = dprOf(3.6e6); W = cv.width = Math.round(innerWidth * D); H = cv.height = Math.round(viewH() * D); layout(); calm = performance.now() + 2500;
     stars = Array.from({length: Math.max(90, Math.min(280, Math.round(innerWidth * viewH() / 5200)))}, mkStar);
     vstars = Array.from({length: Math.max(110, Math.min(300, Math.round(innerWidth * viewH() / 5500)))}, mkV);
   }
@@ -2050,7 +2061,7 @@ let spaceKick = null, solarApi = null;
     const size = W + 'x' + H; speed += ((playing ? 1.7 : 1) - speed) * Math.min(1, dt * 2);
     if (!scene || scene.k !== anime.sky || scene.size !== size){
       if (scene && scene.size === size && !REDUCE){ scene.draw(g, t, 0, 1, anime.petals); const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(cv, 0, 0); old = {c, a: 1}; }
-      scene = {k: anime.sky, size, draw: ANIME.make(anime.sky, W, H, D, document.querySelector('.bar').getBoundingClientRect().top * D)};
+      calm = t + 2500; scene = {k: anime.sky, size, draw: ANIME.make(anime.sky, W, H, D, document.querySelector('.bar').getBoundingClientRect().top * D)};
     }
     scene.draw(g, t, dt, speed, anime.petals);
     if (old){ g.globalAlpha = Math.max(0, old.a); g.drawImage(old.c, 0, 0); g.globalAlpha = 1; old.a -= dt * 1.5; if (old.a <= 0) old = null; }
@@ -2073,7 +2084,7 @@ let spaceKick = null, solarApi = null;
   }
   function frame(t){
     if (html.dataset.bg === 'black'){ g.clearRect(0, 0, W, H); running = false; return; }
-    const dt = REDUCE ? 0 : Math.min(.05, (t - last) / 1000 || .016); last = t;
+    if (!REDUCE) pace(t, t - last); const dt = REDUCE ? 0 : Math.min(.05, (t - last) / 1000 || .016); last = t;
     const playing = document.body.classList.contains('playing');
     g.clearRect(0, 0, W, H);
     if (html.dataset.bg === 'galaxy') drawGalaxy(t, dt, playing); else if (html.dataset.bg === 'anime') drawAnime(t, dt, playing); else if (html.dataset.bg === 'photo'){ if (wallFx) wallFx(g, W, H, D, t, dt, playing ? 1.6 : 1); } else drawSolar(t, dt, playing);
@@ -2210,18 +2221,19 @@ function setHearts(v, save){
 // Ảnh có sẵn: mỗi ảnh một thư mục gồm anh.webp (ảnh gốc), nen.webp (phần nền đã lấp chỗ nhân vật), nguoi.webp (nhân vật tách nền),
 // map.webp (đỏ: gần/xa, xanh lá: chỗ đung đưa, xanh dương: trời có mây trôi). sun = vị trí mặt trời (0…1).
 // Ảnh động có sẵn (clip): thư mục gồm doc.mp4 + doc.webp cho màn dọc, ngang.mp4 + ngang.webp cho màn ngang. dark = tối thêm cho video sáng, để dễ đọc lời.
+// hd = hướng màn hình có thêm bản nét: doc2160.mp4 (1080×2160), ngang2160.mp4 (3840×2160) kèm ảnh bìa .webp cùng tên; với ảnh tĩnh là các file …2x.webp. Bản nét chỉ dùng khi màn hình đủ mịn.
 // Chỉ thêm mục mới vào cuối danh sách, vì máy người nghe nhớ nền đã chọn theo thứ tự.
 const WALLS = [
-  {name: 'Hoàng hôn cùng em', dir: 'nen/hoang-hon/', sun: [.475, .347]},
-  {name: 'Ngước nhìn trời xanh', clip: 'nen/nhin-troi/', dark: .16},
-  {name: 'Luo Tianyi', clip: 'nen/luo-tianyi/', dark: .04},
-  {name: 'Giữa sao trời và biển', clip: 'nen/sao-bien/', dark: .1},
+  {name: 'Hoàng hôn cùng em', dir: 'nen/hoang-hon/', hd: ['doc', 'ngang'], sun: [.475, .347]},
+  {name: 'Ngước nhìn trời xanh', clip: 'nen/nhin-troi/', hd: ['doc', 'ngang'], dark: .16},
+  {name: 'Luo Tianyi', clip: 'nen/luo-tianyi/', hd: ['doc', 'ngang'], dark: .04},
+  {name: 'Giữa sao trời và biển', clip: 'nen/sao-bien/', hd: ['doc', 'ngang'], dark: .1},
   {name: 'Hoàng hôn tím', clip: 'nen/hoang-hon-tim/', dark: 0},
-  {name: 'Marin mùa đông', clip: 'nen/mua-dong/', dark: .2}
+  {name: 'Marin mùa đông', clip: 'nen/mua-dong/', hd: ['doc', 'ngang'], dark: .2}
 ];
 (function(){
   const box = $('wall'), cv = $('wallGl'), html = document.documentElement;
-  let cfg = {key: 'b:0', fx: 'mote', dim: 30, live: true, auto: false}, list = [], cur = null, on = false, gl = null, P = null, T = {}, media = null, raf = 0, frameN = 0, mx = 0, my = 0, vx = 0, vy = 0, ticket = 0;
+  let cfg = {key: 'b:0', fx: 'mote', dim: 30, live: true, auto: false, hd: true}, list = [], cur = null, on = false, gl = null, P = null, T = {}, media = null, raf = 0, frameN = 0, mx = 0, my = 0, vx = 0, vy = 0, ticket = 0;
   try{ const j = JSON.parse(localStorage.getItem('lve-wall') || 'null'); if (j) Object.keys(cfg).forEach(k => { if (typeof j[k] === typeof cfg[k]) cfg[k] = j[k]; }); }catch(e){}
   const save = () => { try{ localStorage.setItem('lve-wall', JSON.stringify(cfg)); }catch(e){} };
   // kho ảnh nền riêng (không đụng tới kho nhạc)
@@ -2268,7 +2280,9 @@ void main(){
 
   // ---- mở một ảnh ----
   const animated = async (blob, type) => { if (/gif/.test(type)) return true; if (!/webp/.test(type)) return false; const h = new Uint8Array(await blob.slice(0, 32).arrayBuffer()), tag = String.fromCharCode(...h.slice(12, 16)); return tag === 'VP8X' && !!(h[20] & 2); };
-  function clearMedia(){ if (!media) return; if (media.pause) media.pause(); media.removeAttribute('src'); if (media.load) media.load(); media.remove(); media = null; }
+  let under = null; // hình cũ nằm dưới, giữ tới khi video mới chạy để không bị chớp
+  const kill = e => { if (!e) return; if (e.pause) e.pause(); e.onerror = null; e.removeAttribute('src'); if (e.load) e.load(); e.remove(); };
+  function clearMedia(){ const a = media, b = under; media = under = null; kill(a); kill(b); }
   function asElement(w, video){ // video, GIF: để trình duyệt tự chạy
     const e = document.createElement(video ? 'video' : 'img'); if (video){ e.muted = e.defaultMuted = e.loop = e.autoplay = e.playsInline = true; e.setAttribute('playsinline', ''); e.setAttribute('muted', ''); e.disableRemotePlayback = true; } else e.alt = '';
     if (w.cover) e.poster = w.cover;
@@ -2280,13 +2294,39 @@ void main(){
     if (!/^https?:/.test(location.protocol) || !('caches' in window)) return u;
     const c = await caches.open('lve-wall-v1'); let r = await c.match(u); if (!r){ r = await fetch(u); if (!r.ok) throw new Error('http'); try{ await c.put(u, r.clone()); }catch(e){} } return URL.createObjectURL(await r.blob());
   }
+  // Màn hình có đủ điểm ảnh để thấy bản nét hơn bản thường không?
+  const wantHd = (w, sd) => { if (!cfg.hd || !w.hd || !w.hd.includes(sd)) return false; const d = devicePixelRatio || 1, W = innerWidth * d, H = viewH() * d; return (w.dir ? (sd === 'doc' ? Math.max(W / 720, H / 1440) : H / 1440) : sd === 'doc' ? Math.max(W / 720, H / 1440) : Math.max(W / 1920, H / 1080)) > 1.05; };
+  const wallCache = async fn => { try{ if (/^https?:/.test(location.protocol) && 'caches' in window) return await fn(await caches.open('lve-wall-v1')); }catch(e){} };
+  // Bản nét: máy phát không nổi thì về bản thường; chạy êm thì bỏ bản thường cho đỡ tốn chỗ
+  let weak = false;
+  function watchHd(v, base){
+    const mine = () => media === v, bad = () => { if (!mine()) return; cfg.hd = false; save(); wallCache(c => c.delete(base + '2160.mp4')); weak = true; open(cur); paint(); };
+    v.addEventListener('error', bad); let a = null, low = 0, good = 0;
+    const tm = setInterval(() => {
+      if (!mine()) return clearInterval(tm); if (document.hidden || v.paused || v.readyState < 3 || !v.getVideoPlaybackQuality){ a = null; return; }
+      const q = v.getVideoPlaybackQuality(), b = {t: performance.now(), n: q.totalVideoFrames - q.droppedVideoFrames}; if (a && b.n >= a.n){ if ((b.n - a.n) / (b.t - a.t) * 1000 < 17){ low++; good = 0; } else { good++; low = 0; } } a = b;
+      if (low > 1){ clearInterval(tm); bad(); } else if (good > 2){ clearInterval(tm); wallCache(c => c.delete(base + '.mp4')); }
+    }, 3000);
+  }
   async function openClip(w, my_){
-    const sd = w.side = side(), cover = w.clip + sd + '.webp', im = asElement({kind: 'anim', url: cover}, false); $('waMsg').textContent = 'Đang tải ảnh động…';
-    im.decode().then(() => { if (my_ === ticket) paintUi(tint(im)); }).catch(() => {});
+    const sd = w.side = side(), hd = w.sharp = wantHd(w, sd), base = w.clip + sd, im = asElement({kind: 'anim', url: base + (hd ? '2160' : '') + '.webp'}, false), say = t => { if (my_ === ticket) $('waMsg').textContent = t; }, has = u => wallCache(async c => !!(await c.match(u)));
+    if (hd) im.onerror = () => { im.onerror = null; im.src = base + '.webp'; };
+    say('Đang tải ảnh động…'); im.decode().then(() => { if (my_ === ticket) paintUi(tint(im)); }).catch(() => {}); if (REDUCE) return say('Máy đang bật giảm chuyển động nên chỉ hiện ảnh tĩnh.');
+    const get = async big => {
+      const u = await clipBlob(base + (big ? '2160' : '') + '.mp4'); if (my_ !== ticket){ if (u.startsWith('blob:')) URL.revokeObjectURL(u); return; }
+      const old = clipUrl, prev = media, low = under; clipUrl = u; media = null; const v = asElement({url: u}, true); under = prev; kill(low); v.addEventListener('playing', () => { if (under === prev){ kill(prev); under = null; } if (old.startsWith('blob:')) URL.revokeObjectURL(old); }, {once: true}); if (big) watchHd(v, base);
+      v.addEventListener('loadedmetadata', () => { if (media === v) say((weak ? 'Máy này phát bản nét không kịp nên đã chuyển về bản ' : 'Đang phát bản ') + v.videoWidth + '×' + v.videoHeight + '. Đã lưu trong máy, lần sau mở là chạy ngay kể cả khi mất mạng.'); }, {once: true});
+    };
+    const net = navigator.connection, meter = !navigator.onLine || !!net && (net.type === 'cellular' || net.saveData); let shown = false;
     try{
-      const u = REDUCE ? '' : await clipBlob(w.clip + sd + '.mp4'); if (my_ !== ticket){ if (u.startsWith('blob:')) URL.revokeObjectURL(u); return; }
-      if (u){ const old = clipUrl; clipUrl = u; const v = asElement({url: u, cover}, true); v.addEventListener('playing', () => { if (old.startsWith('blob:')) URL.revokeObjectURL(old); }, {once: true}); } $('waMsg').textContent = 'Ảnh động đã lưu trong máy, lần sau mở là chạy ngay kể cả khi mất mạng.';
-    }catch(e){ if (my_ === ticket) $('waMsg').textContent = 'Chưa tải được ảnh động này, tạm hiện ảnh tĩnh. Có mạng thì chọn lại nhé.'; }
+      if (hd && !(await has(base + '2160.mp4'))){ // chưa có bản nét trong máy: phát tạm bản thường nếu đã có, hoặc khi đang dùng mạng di động
+        if (meter || await has(base + '.mp4')){ await get(false); shown = true; } if (meter) return; if (my_ !== ticket) return; if (shown) say('Đang tải bản nét…');
+      }
+      await get(hd);
+    }catch(e){
+      if (hd && !shown) try{ await get(false); return; }catch(x){}
+      if (!shown) say('Chưa tải được ảnh động này, tạm hiện ảnh tĩnh. Có mạng thì chọn lại nhé.');
+    }
   }
   async function open(w){
     const my_ = ++ticket; cur = w; if (!w) return; box.style.setProperty('--dark', w.dark || 0);
@@ -2294,16 +2334,17 @@ void main(){
     try{
       if (w.kind === 'video'){ const v = asElement(w, true); v.addEventListener('loadeddata', () => { if (my_ === ticket) try{ paintUi(tint(v)); }catch(e){} }, {once: true}); return; }
       if (w.kind === 'anim'){ const e = asElement(w, false); await e.decode().catch(() => {}); if (my_ === ticket) try{ paintUi(tint(e)); }catch(x){} return; }
-      const main = await load(w.dir ? w.dir + 'anh.webp' : w.url); if (my_ !== ticket) return;
+      let hq = w.dir && wantHd(w, w.side = side()) ? '2x' : '', main; w.sharp = !!hq; const part = n => load(w.dir + n + hq + '.webp');
+      try{ main = await (w.dir ? part('anh') : load(w.url)); }catch(e){ if (!hq) throw e; hq = ''; main = await part('anh'); } if (my_ !== ticket) return; // chưa có bản nét (đang mất mạng) thì dùng bản thường
       try{ paintUi(tint(main)); }catch(e){}
       if (!gl && !initGl()) throw new Error('webgl');
-      let layers = null; if (w.dir) layers = await Promise.all(['nen', 'nguoi', 'map'].map(n => load(w.dir + n + '.webp'))); if (my_ !== ticket) return;
+      let layers = null; if (w.dir) layers = await Promise.all([part('nen'), part('nguoi'), load(w.dir + 'map.webp')]); if (my_ !== ticket) return;
       tex(0, layers ? layers[0] : main); tex(1, layers ? layers[1] : small(2, 2, () => {}), true); tex(2, layers ? layers[2] : guessMap()); tex(3, softCopy(main));
       w.iw = main.naturalWidth; w.ih = main.naturalHeight; w.man = !!layers; clearMedia(); cv.hidden = false; kick();
     }catch(e){ if (my_ === ticket && (w.url || w.dir)) asElement({...w, url: w.url || w.dir + 'anh.webp'}, false); } // máy không có WebGL: vẫn hiện ảnh, phóng nhẹ bằng CSS
   }
   function draw(now){
-    if (!gl || !cur || !cur.iw || cv.hidden) return; const D = Math.min(devicePixelRatio || 1, 1.5), W = Math.round(innerWidth * D), H = Math.round(viewH() * D); if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+    if (!gl || !cur || !cur.iw || cv.hidden) return; const D = dprOf(4.2e6), W = Math.round(innerWidth * D), H = Math.round(viewH() * D); if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
     const ai = cur.iw / cur.ih, as = W / H, wide = as > ai * 1.35, t = REDUCE || !cfg.live ? 3 : now / 1000; let r;
     if (wide){ const w = ai / as; r = [Math.min(.985 - w, .66), 0, w, 1]; } // ảnh dọc trên màn ngang: để trọn ảnh bên phải, hai bên là màu ảnh làm mờ
     else if (as > ai){ const h = as / ai; r = [0, (1 - h) * .38, 1, h]; } else { const w = ai / as; r = [(1 - w) * (cur.man ? .62 : .5), 0, w, 1]; }
@@ -2313,7 +2354,7 @@ void main(){
   function loop(now){ raf = 0; if (!on || cv.hidden) return; if (REDUCE || !cfg.live){ draw(now); return; } draw(now); raf = 1; nextFrame(loop, true); } // 30 hình/giây là đủ mượt, đỡ nóng máy
   const kick = () => { if (!raf && on) raf = requestAnimationFrame(loop); };
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); }); cv.addEventListener('webglcontextrestored', () => { gl = null; if (on) open(cur); });
-  addEventListener('resize', () => { kick(); if (on && cur && cur.clip && cur.side !== side()) open(cur); }); // xoay máy: đổi sang bản dọc/ngang
+  addEventListener('resize', () => { kick(); if (on && cur && (cur.clip || cur.dir) && ((cur.clip && cur.side !== side()) || (!cur.sharp && wantHd(cur, side())))) open(cur); }); // xoay máy: đổi sang bản dọc/ngang
   document.addEventListener('pointerup', () => { if (on && media && media.play && media.paused) media.play().catch(() => {}); }, {passive: true}); // máy tiết kiệm pin chỉ cho phát video sau khi chạm
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse'){ mx = (e.clientX / innerWidth - .5) * 1.1; my = (e.clientY / innerHeight - .5) * .7; } }, {passive: true});
   document.addEventListener('visibilitychange', () => { if (!document.hidden && on && media && media.play) media.play().catch(() => {}); });
@@ -2345,7 +2386,7 @@ void main(){
     const msg = t => { $('waMsg').textContent = t; }; let n = 0, last = null, bad = 0; msg('Đang thêm…');
     for (const f of files){
       const vid = /^video\//.test(f.type) || /\.(mp4|webm|mov|m4v)$/i.test(f.name), img = /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|avif|heic)$/i.test(f.name); if ((!vid && !img) || f.size > 80 * 1048576){ bad++; continue; }
-      let blob = f, kind = 'video'; if (img){ kind = await animated(f, f.type || (/\.gif$/i.test(f.name) ? 'image/gif' : /\.webp$/i.test(f.name) ? 'image/webp' : '')) ? 'anim' : 'img'; if (kind === 'img') blob = await shrink(f, 2400); }
+      let blob = f, kind = 'video'; if (img){ kind = await animated(f, f.type || (/\.gif$/i.test(f.name) ? 'image/gif' : /\.webp$/i.test(f.name) ? 'image/webp' : '')) ? 'anim' : 'img'; if (kind === 'img') blob = await shrink(f, 3840, .92); } // giữ tới 4K
       const name = f.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Ảnh nền'; let id = null; try{ id = await run('readwrite', s => s.add({name, kind, blob})); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }catch(e){ bad++; continue; }
       last = {key: 'u:' + id, id, name, kind, url: URL.createObjectURL(blob)}; list.push(last); n++;
     }
@@ -2354,13 +2395,13 @@ void main(){
   $('waFile').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) add(f); };
   $('waDim').oninput = e => { cfg.dim = +e.target.value; dimUi(); save(); };
   [['mote', 'Bụi nắng'], ['petal', 'Hoa anh đào'], ['none', 'Không']].forEach(([k, n]) => { const b = el('button', '', n); b.type = 'button'; b.dataset.f = k; b.setAttribute('role', 'radio'); b.onclick = () => { cfg.fx = k; save(); paint(); }; $('waFx').appendChild(b); });
-  document.querySelectorAll('#waRow .switch').forEach(b => { b.onclick = () => { cfg[b.dataset.w] = !cfg[b.dataset.w]; save(); paint(); if (b.dataset.w === 'live'){ if (media && cur.kind === 'img') open(cur); kick(); } }; });
+  document.querySelectorAll('#waRow .switch').forEach(b => { b.onclick = () => { cfg[b.dataset.w] = !cfg[b.dataset.w]; save(); paint(); if (b.dataset.w === 'live'){ if (media && cur.kind === 'img') open(cur); kick(); } if (b.dataset.w === 'hd'){ weak = false; if (on && cur && cur.hd) open(cur); } }; });
   list = WALLS.map((w, i) => ({...w, key: 'b:' + i, kind: w.clip ? 'clip' : 'img'}));
   const ready = run('readonly', s => s.getAll()).then(r => { (r || []).forEach(x => list.push({key: 'u:' + x.id, id: x.id, name: x.name, kind: x.kind, url: URL.createObjectURL(x.blob)})); }).catch(() => {}).then(() => { paint(); });
   wallShow = v => { if (v === on) return; on = v; box.hidden = !v; if (v) ready.then(() => { if (on) open(byKey(cfg.key)).then(paint); }); else { ticket++; clearMedia(); if (clipUrl.startsWith('blob:')) URL.revokeObjectURL(clipUrl); clipUrl = ''; paintUi(null); cur = null; } };
   wallNext = () => { if (!on || !cfg.auto || list.length < 2) return; const l = list.filter(w => w !== cur); choose(l[Math.floor(Math.random() * l.length)]); };
   dimUi(); if (html.dataset.bg === 'photo') wallShow(true);
-  window.wallApi = {get: () => ({...cfg, on, n: list.length, cur: cur && cur.name, gl: !!gl && !cv.hidden, media: media && media.tagName})};
+  window.wallApi = {get: () => ({...cfg, on, n: list.length, cur: cur && cur.name, gl: !!gl && !cv.hidden, media: media && media.tagName, src: media && (media.videoWidth || media.naturalWidth) + 'x' + (media.videoHeight || media.naturalHeight), px: cv.width + 'x' + cv.height})};
 })();
 
 // ---------- Màu chữ & hiệu ứng khi sang câu ----------
@@ -2745,12 +2786,12 @@ function renderPhotos(){
   });
 }
 function photosChanged(){ applyAvatar(); if ($('phDlg').open) renderPhotos(); }
-async function shrink(file, max = 1600){
+async function shrink(file, max = 1600, q = .88){
   try{
     const bmp = await createImageBitmap(file), k = Math.min(1, max / Math.max(bmp.width, bmp.height));
     const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
     c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); if (bmp.close) bmp.close();
-    return await new Promise(r => c.toBlob(r, 'image/jpeg', .88)) || file;
+    return await new Promise(r => c.toBlob(r, 'image/jpeg', q)) || file;
   }catch(e){ return file; }
 }
 async function addPhotos(files){
