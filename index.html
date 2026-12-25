@@ -28,7 +28,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html{height:calc(100% + var(--gap,0px));background:var(--page);background-attachment:fixed}
 #bgfill{display:none;position:fixed;left:0;right:0;top:0;height:calc(100% + var(--gap,0px));z-index:-3;pointer-events:none;background:var(--page)}
 html.gap #bgfill{display:block}
-body{margin:0;height:calc(100dvh + var(--gap,0px));overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"head" "stage" "sync" "bar";color:var(--fg);font-family:"Be Vietnam Pro","Segoe UI",system-ui,-apple-system,sans-serif;padding:var(--sat) var(--sar) var(--sab) var(--sal)}
+body{margin:0;height:100vh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"head" "stage" "sync" "bar";color:var(--fg);font-family:"Be Vietnam Pro","Segoe UI",system-ui,-apple-system,sans-serif;padding:var(--sat) var(--sar) var(--sab) var(--sal)}
+@supports (height:100dvh){body{height:calc(100dvh + var(--gap,0px))}} /* máy đời cũ không hiểu dvh thì dùng 100vh ở trên */
 #space{position:fixed;inset:0;z-index:-1;width:100%;height:calc(100% + var(--gap,0px));pointer-events:none}
 [hidden]{display:none!important}
 
@@ -106,6 +107,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
 
 .credit{position:fixed;right:12px;bottom:calc(6px + var(--sab) - var(--gap,0px));z-index:5;font-size:15px;font-weight:700;letter-spacing:.05em;pointer-events:none;user-select:none;background:linear-gradient(90deg,#ff7eb3,#ffb86b,#8ef0ff,#c79bff,#ff7eb3);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 6px rgba(255,150,220,.45));animation:credFlow 6s linear infinite}
 .credit i{font-style:normal;-webkit-text-fill-color:#ff7eb3}
+.love{right:auto;left:14px;font-size:13.5px;letter-spacing:.02em}
 @keyframes credFlow{to{background-position:250% 0}}
 
 /* ---- Nền thiên hà (kiểu v3) ---- */
@@ -123,10 +125,13 @@ html[data-bg="black"] #space{display:none}
 /* ---- Hộp thoại ---- */
 dialog{border:1px solid var(--bd);border-radius:20px;padding:20px;background:var(--dlg);color:var(--fg);width:min(680px,94vw);max-height:92dvh}
 dialog{bottom:calc(0px - var(--gap,0px))}
+/* máy chưa có sẵn hộp thoại <dialog> */
+html.nodlg dialog{position:fixed;left:0;right:0;top:0;margin:auto;height:-webkit-fit-content;height:fit-content;max-height:92vh;z-index:80}html.nodlg dialog:not([open]){display:none}html.nodlg #dlgBack{position:fixed;top:0;left:0;right:0;bottom:0;z-index:79;background:var(--backdrop)}
+@media (max-width:639px){html.nodlg dialog:not(#dlg){top:auto;margin:0}}
 dialog::backdrop{bottom:calc(0px - var(--gap,0px));background:var(--backdrop);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 dialog p{font-size:13px;color:var(--mute);line-height:1.55;margin:0 0 12px}
 code{background:var(--code);padding:1px 6px;border-radius:6px;font-size:12px}
-textarea{width:100%;height:min(42dvh,380px);background:var(--ta);color:var(--fg);border:1px solid var(--bd);border-radius:12px;padding:12px;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+textarea{width:100%;height:300px;height:min(42dvh,380px);background:var(--ta);color:var(--fg);border:1px solid var(--bd);border-radius:12px;padding:12px;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
 .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 .acts button{padding:0 18px}
 
@@ -150,7 +155,7 @@ button.link{min-width:0;min-height:30px;padding:0 10px;border:0;background:none;
 .pln{width:22px;text-align:center;color:var(--mute);font-size:13px;flex:none}
 .pltx{min-width:0;display:block}
 .plt{display:block;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pls{display:block;font-size:12px;color:var(--mute);margin-top:3px;font-weight:500}
+.pls{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--mute);margin-top:3px;font-weight:500}
 .plact{width:40px;height:40px;min-width:40px;min-height:40px;background:none;border:0;color:var(--mute)}
 .plfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 18px 18px;font-size:12px;color:var(--mute)}
 .plfoot span{flex:1;min-width:0;line-height:1.4}
@@ -164,7 +169,7 @@ body.playing .eq i{animation-play-state:running}
 .eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}
 @keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
 
-#phgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-height:52dvh;overflow:auto;padding:8px 16px}
+#phgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-height:52vh;max-height:52dvh;overflow:auto;padding:8px 16px}
 .ph{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;border:2px solid transparent;background:var(--btn)}
 .ph.av{border-color:var(--acc2)}
 .ph .pick{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;padding:0;border:0;border-radius:0;background:none}
@@ -175,6 +180,9 @@ body.playing .eq i{animation-play-state:running}
 .phempty{grid-column:1/-1;margin:0;padding:18px 6px;color:var(--mute);font-size:14px;line-height:1.55;text-align:center}
 
 #bgDlg{overflow:auto}
+.finding>:not(.plhead):not(.srch):not(#plAllH):not(#plist):not(.plfoot),.finding>.plfoot2{display:none!important}#plDlg.finding{height:92vh;height:92dvh}
+.srch{display:flex;align-items:center;gap:10px;margin:4px 16px 8px;padding:0 4px 0 14px;border-radius:14px;border:1px solid var(--bd);background:var(--ta);color:var(--mute)}.srch svg{flex:none}.srch input{flex:1;min-width:0;height:44px;border:0;outline:0;background:none;color:var(--fg);font:500 16px inherit;font-family:inherit}.srch:focus-within{border-color:var(--acc2)}
+html.rest *,html.rest *::before,html.rest *::after{animation-play-state:paused!important}
 .tabs{display:flex;gap:6px;padding:4px 16px 2px}
 .tabs button{flex:1;min-height:40px;border-radius:12px;font-size:13px}
 .tabs button[aria-selected="true"]{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--primary-fg);border:0}
@@ -380,11 +388,13 @@ html.xm-snow .tools button,html.xm-snow .pill,html.xm-snow .vol .spd,html.xm-sno
 </div>
 
 <div class="credit">made by Nam <i>♥</i></div>
+<div class="credit love" id="love" hidden></div>
 
 <audio id="audio" preload="metadata"></audio>
 
 <dialog id="plDlg" aria-label="Danh sách phát">
   <div class="plhead"><h2>Danh sách phát</h2><button id="plClose" class="ico" aria-label="Đóng"></button></div>
+  <div class="srch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input id="plFind" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Tìm tên bài, ca sĩ hoặc một câu hát…" aria-label="Tìm bài hát"><button id="plFindX" type="button" class="ico" aria-label="Xóa tìm kiếm" hidden></button></div>
   <div class="sech qh"><span>Danh sách chờ</span><button id="qclear" class="link" type="button">Xóa hết</button></div>
   <ul id="qlist"></ul>
   <div class="switchrow" style="padding-top:4px"><span>Lặp lại danh sách chờ</span><button id="qLoop" class="switch" type="button" role="switch" aria-checked="false" aria-label="Lặp lại danh sách chờ"></button></div>
@@ -439,6 +449,11 @@ html.xm-snow .tools button,html.xm-snow .pill,html.xm-snow .vol .spd,html.xm-sno
       <div class="switchrow"><span>Cho ảnh tĩnh chuyển động</span><button class="switch" type="button" role="switch" data-w="live" aria-checked="true" aria-label="Cho ảnh tĩnh chuyển động"></button></div>
       <div class="switchrow"><span>Tự đổi ảnh khi sang bài mới</span><button class="switch" type="button" role="switch" data-w="auto" aria-checked="false" aria-label="Tự đổi ảnh khi sang bài mới"></button></div>
     </div>
+    <div id="loveRow" style="display:flex;flex-direction:column">
+      <div class="sech">Đếm ngày bên nhau</div>
+      <div class="switchrow"><span id="loveNow"></span><button id="loveOn" class="switch" type="button" role="switch" aria-checked="true" aria-label="Đếm ngày bên nhau"></button></div>
+      <div class="custom"><label>Ngày của hai bạn <input id="loveDate" type="date" aria-label="Ngày của hai bạn"></label></div>
+    </div>
     <div id="colorRow">
     <div class="custom" id="solarRow"><button id="solarMove" type="button" class="primary">Kéo thả hệ mặt trời</button></div>
     <div class="sech">Màu nền</div>
@@ -471,6 +486,7 @@ html.xm-snow .tools button,html.xm-snow .pill,html.xm-snow .vol .spd,html.xm-sno
 
   <div class="panel" id="pXm" hidden>
     <div class="switchrow"><span>Bật không khí Giáng sinh</span><button class="switch" type="button" role="switch" data-x="on" aria-checked="true" aria-label="Bật không khí Giáng sinh"></button></div>
+    <div class="switchrow"><span>Tự bật theo mùa (1/12 đến 5/1)</span><button class="switch" type="button" role="switch" data-x="auto" aria-checked="true" aria-label="Tự bật theo mùa"></button></div>
     <div id="xmMore">
       <div class="sech">Hiệu ứng</div>
       <div class="switchrow"><span>Tuyết rơi</span><button class="switch" type="button" role="switch" data-x="snow" aria-checked="true" aria-label="Tuyết rơi"></button></div>
@@ -484,7 +500,7 @@ html.xm-snow .tools button,html.xm-snow .pill,html.xm-snow .vol .spd,html.xm-sno
       <div class="chips" id="xmBg"></div>
       <div class="custom" id="xmFlyRow"><button id="xmFly" type="button" class="primary">Gọi xe tuần lộc bay qua</button></div>
     </div>
-    <div class="plfoot"><span id="xmNote">Các hiệu ứng cũ (hệ mặt trời, thiên hà, tim bay…) vẫn chạy bình thường. Hết mùa Noel thì tắt công tắc trên cùng.</span></div>
+    <div class="plfoot"><span id="xmNote">Các hiệu ứng cũ (hệ mặt trời, thiên hà, tim bay…) vẫn chạy bình thường. Hết mùa thì Noel tự tắt, sang tháng 12 lại tự bật.</span></div>
   </div>
 </dialog>
 
@@ -579,12 +595,19 @@ if (APP){
   window.__lveInsets = t => t.split(',').forEach((v, i) => document.documentElement.style.setProperty(['--sat', '--sar', '--sab', '--sal'][i], v + 'px')); __lveInsets(APP.insets());
   window.__lveBack = () => { const d = [...document.querySelectorAll('dialog[open]')].pop(); if (d){ d.close(); return true; } const l = document.getElementById('moveLayer'); if (l && !l.hidden){ document.getElementById('mvDone').click(); return true; } return false; };
 }
+// Trình duyệt đời cũ chưa có <dialog>: tự làm phần mở/đóng tối thiểu
+if (!window.HTMLDialogElement){
+  const back = document.createElement('div'); back.id = 'dlgBack'; back.hidden = true; document.body.appendChild(back); document.documentElement.classList.add('nodlg');
+  const all = [...document.querySelectorAll('dialog')], top = () => all.filter(d => d.hasAttribute('open')).pop(); back.onclick = () => { const d = top(); if (d) d.close(); };
+  all.forEach(d => { Object.defineProperty(d, 'open', {get: () => d.hasAttribute('open')}); d.showModal = () => { d.setAttribute('open', ''); back.hidden = false; }; d.close = () => { d.removeAttribute('open'); back.hidden = !top(); d.dispatchEvent(new Event('close')); }; });
+}
 const REDUCE = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const audio = $('audio'), stage = $('stage'), seek = $('seek'), playBtn = $('play');
 let lines = [], curIdx = -1, demo = {on:false, t:0, last:0}, playlist = [], cur = -1, repeat = 'all', shuffle = false, sOrder = [], dragging = false, queue = [];
 let photos = [], avatarKey = '', bgOn = true, bgTimer = 0, bgI = 0, bgFlip = 0, heartsOn = true;
 let anime = {sky: 'dusk', petals: true, cat: true, auto: false}, nextSky = () => {}; // kiểu nền Anime: khung cảnh, vật bay, mèo nghe nhạc, tự đổi cảnh
-let xm = {on: true, snow: true, lights: true, hat: true, sleigh: true, burst: true, amt: 1}; // hiệu ứng Giáng sinh
+const xmSeason = () => { const d = new Date(), m = d.getMonth() + 1; return m === 12 || (m === 1 && d.getDate() <= 5); }; // mùa Noel: 1/12 đến 5/1
+let xm = {auto: true, on: true, snow: true, lights: true, hat: true, sleigh: true, burst: true, amt: 1}; // hiệu ứng Giáng sinh
 let lastIn = null; // bài gần nhất thuộc thể loại đang lặp (để nghe xong bài chờ thì quay lại đúng chỗ)
 
 // Lỗi iOS (WebKit 313800): mở từ màn hình chính thì chiều cao trang bị thiếu đúng bằng thanh giờ/pin, để lại khoảng đen dưới đáy.
@@ -604,6 +627,8 @@ fixGap(); ['resize', 'orientationchange', 'pageshow', 'load'].forEach(n => addEv
 const fmt = s => { s = Math.max(0, s|0); return (s/60|0) + ':' + String(s%60).padStart(2,'0'); };
 const tt = s => s.split(':').reduce((a, x) => a * 60 + parseFloat(x), 0); // hỗ trợ [mm:ss.xx] và [hh:mm:ss.xxx]
 
+// Nhãn đoạn như [Intro], Chorus:, Verse 1… không phải lời hát nên không hiện (trong ô Sửa lời vẫn còn)
+const LAB = '(?:intro|verse|ver|chorus|hook|outt?ro|bridge|pre[- ]?(?:chorus|hook)|post[- ]?chorus|refrain|interlude|instrumental|break|drop|lyrics?|điệp khúc|đk)', LABEL = new RegExp('^\\s*(?:[\\[(]\\s*' + LAB + '(?![a-zà-ỹ]).{0,60}|' + LAB + '\\s*(?:\\d*|cuối)\\s*[:\\])]?|\\[[ .…]*\\])\\s*$', 'i');
 function parse(text){
   const out = [];
   for (const raw of text.split(/\r?\n/)){
@@ -620,6 +645,7 @@ function parse(text){
     out.push({start, words, enhanced: words.length && words[0].t !== null});
   }
   out.sort((a, b) => a.start - b.start);
+  const real = out.filter(l => !LABEL.test(l.words.map(w => w.text).join(' '))); if (real.some(l => l.words.length)) out.splice(0, out.length, ...real);
   out.forEach((l, i) => {
     l.end = i + 1 < out.length ? out[i + 1].start : l.start + 4;
     if (!l.enhanced && l.words.length){
@@ -671,13 +697,20 @@ function tick(force){
   if (d){ seek.value = Math.min(1000, t / d * 1000); seek.style.setProperty('--fill', (seek.value / 10) + '%'); $('cur').textContent = fmt(t); $('dur').textContent = fmt(d); }
 }
 
+// Đỡ tốn pin: nền vẽ 30 hình/giây; dừng nhạc và không chạm máy 2 phút thì nền đứng yên, chạm vào là chạy lại.
+let lastAct = performance.now(), wakers = [];
+const isPlaying = () => document.body.classList.contains('playing'), resting = () => !isPlaying() && performance.now() - lastAct > (window.REST_MS || 120000);
+const nextFrame = (fn, slow) => { if (resting()) wakers.push(fn); else if (slow) setTimeout(() => requestAnimationFrame(fn), 18); else requestAnimationFrame(fn); };
+const wakeUp = () => { lastAct = performance.now(); if (document.documentElement.classList.contains('rest')) document.documentElement.classList.remove('rest'); if (wakers.length){ const w = wakers; wakers = []; w.forEach(f => requestAnimationFrame(f)); } };
+['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'resize'].forEach(n => addEventListener(n, wakeUp, {passive: true})); audio.addEventListener('play', wakeUp); document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeUp(); });
+setInterval(() => { if (resting()) document.documentElement.classList.add('rest'); }, 3000); // cho cả đèn nháy, mèo, chữ chạy màu nghỉ theo
 function loop(ts_){
   if (demo.on && !audio.src){
     demo.t += (ts_ - demo.last) / 1000; demo.last = ts_;
     if (demo.t > total()){ demo.on = false; setPlayIcon(false); }
   }
   tick(false);
-  requestAnimationFrame(loop);
+  if (demo.on || !audio.paused) requestAnimationFrame(loop); else setTimeout(() => requestAnimationFrame(loop), 200); // đang dừng thì chỉ cần ngó lại 5 lần/giây
 }
 
 const ICO = {
@@ -775,10 +808,11 @@ const RMODE = {
   one: 'Lặp lại mãi bài đang phát',
   off: 'Phát hết danh sách rồi dừng'
 };
+const whoBy = () => cur >= 0 && playlist[cur].artist ? playlist[cur].artist + ' · ' : '';
 function statusText(){
   if (cur < 0) return 'Chưa có bài hát';
   if (scope){ const q = scoped(), k = q.indexOf(playlist[cur]), c = catById(scope); if (k >= 0) return (c ? c.name : 'Thể loại') + ' · bài ' + (k + 1) + '/' + q.length; }
-  return 'Bài ' + (cur + 1) + '/' + playlist.length;
+  return whoBy() + 'Bài ' + (cur + 1) + '/' + playlist.length;
 }
 let flashT = 0;
 function flash(t){
@@ -834,13 +868,9 @@ const scoped = () => qLoop() ? queue.filter(s => playlist.includes(s)) : scope ?
 function ensureScope(){
   if (scope && !scoped().length){ scope = ''; try{ localStorage.setItem('lve-scope', ''); }catch(e){} sOrder = []; if (shuffle) buildOrder(); }
 }
-const saveOrder = () => { try{ localStorage.setItem(ORD, JSON.stringify(playlist.map(s => s.name))); }catch(e){} };
-function applyOrder(){
-  let o = []; try{ o = JSON.parse(localStorage.getItem(ORD) || '[]'); }catch(e){}
-  if (!Array.isArray(o) || !o.length) return;
-  const rank = s => { const k = o.indexOf(s.name); return k < 0 ? 1e9 : k; };
-  playlist = playlist.map((s, i) => [s, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
-}
+const saveOrder = () => {}; // thứ tự danh sách gốc luôn theo library.json, danh sách chờ không làm đảo nữa
+let qFrom = null; // đang nghe bài chờ: nhớ bài trước đó để nghe xong thì quay lại đúng chỗ
+function applyOrder(){ try{ localStorage.removeItem(ORD); }catch(e){} } // bỏ thứ tự bị đảo do bản cũ để lại
 const shuf = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function buildOrder(){
   const base = scoped(), c = playlist[cur], rest = shuf(base.filter(x => x !== c));
@@ -861,7 +891,7 @@ function seq(){
 // Chỉ số bài kế tiếp theo thứ tự phát; -1 nếu hết danh sách và không được quay vòng.
 function nextIdx(force){
   const q = seq(); if (!q.length) return -1;
-  let pos = q.indexOf(playlist[cur]);
+  let pos = q.indexOf(qFrom || playlist[cur]);
   if (pos < 0 && scope && lastIn) pos = q.indexOf(lastIn); // vừa nghe bài chờ ngoài thể loại → quay lại đúng chỗ
   if (pos < 0) return playlist.indexOf(q[0]); // đang ở ngoài thể loại → vào thể loại đã chọn
   if (pos + 1 < q.length) return playlist.indexOf(q[pos + 1]);
@@ -884,22 +914,14 @@ function setQLoop(v){ // công tắc “Lặp lại danh sách chờ”: không 
   setScope(v ? '_queue' : ''); plmsg(v ? 'Sẽ phát đi phát lại ' + queue.length + ' bài trong danh sách chờ, theo đúng thứ tự bạn xếp.' : 'Đã tắt lặp. Bài chờ nghe xong sẽ được lấy ra khỏi danh sách như trước.');
 }
 function qLayout(){
-  if (qLoop()) return; // đang lặp thì giữ nguyên thứ tự danh sách phát
-  const curSong = playlist[cur], inQ = new Set(queue);
-  playlist = playlist.filter(x => !inQ.has(x) || x === curSong);
-  let at = curSong ? playlist.indexOf(curSong) : -1;
-  queue.forEach(q => { if (q !== curSong) playlist.splice(++at, 0, q); });
-  cur = curSong ? playlist.indexOf(curSong) : -1;
-  saveOrder();
   if (cur >= 0 && !$('status').textContent.startsWith('Không')) $('status').textContent = statusText();
-  if (cur >= 0) setMediaMeta(playlist[cur]);
 }
 function qSync(){ saveQ(); $('qLoop').setAttribute('aria-checked', qLoop()); const b = $('qbadge'); b.hidden = !queue.length; b.textContent = queue.length; }
 function moveQ(from, to){ const [x] = queue.splice(from, 1); queue.splice(to, 0, x); qLayout(); renderPlaylist(); }
 // Sang bài kế: ưu tiên hàng chờ, hết hàng chờ thì theo thứ tự danh sách (hoặc ngẫu nhiên)
 function advance(force){
   queue = queue.filter(x => playlist.includes(x));
-  if (queue.length && !qLoop()){ const x = queue.shift(); loadSong(playlist.indexOf(x), true, true); return true; }
+  if (queue.length && !qLoop()){ const x = queue.shift(), from = qFrom || playlist[cur]; loadSong(playlist.indexOf(x), true, true); qFrom = from; return true; }
   const n = nextIdx(force);
   if (n >= 0){ loadSong(n, true, true); return true; }
   return false;
@@ -1022,7 +1044,7 @@ function renderCatChips(){
     b.onclick = () => { loopCategory(viewCat); $('plDlg').close(); }; bar.appendChild(b);
   }
   bar.hidden = !bar.children.length;
-  $('plAllH').textContent = viewCat ? catById(viewCat).name : 'Tất cả bài hát';
+  $('plAllH').textContent = findQ.length ? 'Kết quả tìm kiếm' : viewCat ? catById(viewCat).name : 'Tất cả bài hát';
 }
 function renderCatDlg(){
   const body = $('catBody'), t = catTarget; body.innerHTML = '';
@@ -1075,7 +1097,7 @@ function renderQueue(){
     const main = el('button', 'plmain'), tx = el('span', 'pltx');
     tx.append(el('span', 'plt', x.title), el('span', 'pls', !loop ? (k === 0 ? 'Phát tiếp theo' : 'Chờ thứ ' + (k + 1)) : k === at ? 'Đang phát' : !shuffle && k === (at + 1) % queue.length ? 'Phát tiếp theo' : 'Bài ' + (k + 1) + ' trong vòng lặp'));
     main.append(el('span', 'pln', String(k + 1)), tx);
-    main.onclick = () => { if (!qLoop()) queue.splice(k, 1); loadSong(playlist.indexOf(x), true); $('plDlg').close(); };
+    main.onclick = () => { const from = qFrom || playlist[cur]; if (!qLoop()) queue.splice(k, 1); loadSong(playlist.indexOf(x), true); if (!qLoop() && from !== x) qFrom = from; $('plDlg').close(); };
     const bx = el('button', 'plact'); bx.innerHTML = IC.x; bx.title = 'Bỏ khỏi danh sách chờ';
     bx.onclick = () => { queue.splice(k, 1); renderPlaylist(); };
     li.append(gr, main, bx); ql.appendChild(li);
@@ -1088,12 +1110,12 @@ function renderPlaylist(){
   let shown = 0;
   if (!playlist.length){ ul.appendChild(el('li', 'empty', 'Chưa có bài nào. Bấm “+ Thêm bài” để chọn file nhạc trên máy bạn. Bài được lưu ngay trên thiết bị này, lần sau mở lại vẫn còn.')); return; }
   playlist.forEach((s, i) => {
-    if (viewCat && !inCat(s, viewCat)) return;
+    if (findQ.length ? !found(s) : viewCat && !inCat(s, viewCat)) return;
     shown++; ensureDur(s);
     const sc = catById(catKey(s));
     const li = el('li', (i === cur ? 'act' : '') + (!navigator.onLine && !onDevice(s) ? ' na' : ''));
     const main = el('button', 'plmain');
-    const tx = el('span', 'pltx'); tx.append(el('span', 'plt', s.title), el('span', 'pls', (catOf(s) ? sc.name + ' · ' : '') + (s.lrc && s.lrc.trim() ? 'Có lời' : 'Chưa có lời') + (s.dur ? ' · ' + fmt(s.dur) : '') + (!navigator.onLine && !onDevice(s) ? ' · Cần có mạng' : '')));
+    const tx = el('span', 'pltx'); tx.append(el('span', 'plt', s.title), el('span', 'pls', [s.artist || (catOf(s) ? sc.name : ''), s.lrc && s.lrc.trim() ? '' : 'Chưa có lời', s.dur ? fmt(s.dur) : ''].filter(Boolean).join(' · ') + (!navigator.onLine && !onDevice(s) ? ' · Cần có mạng' : '')));
     const num = el('span', 'pln'); if (i === cur) num.innerHTML = '<span class="eq"><i></i><i></i><i></i></span>'; else num.textContent = String(viewCat ? shown : i + 1);
     main.append(num, tx);
     main.onclick = () => {
@@ -1119,20 +1141,33 @@ function renderPlaylist(){
     li.append(main, bq, bt, bl, bx); ul.appendChild(li);
     s.dlBtn = null; if (lib){ const bd = el('button', 'plact dl'); bd.type = 'button'; bd.onclick = () => toggleSong(s); s.dlBtn = bd; paintSong(s); main.after(bd); }
   });
-  if (!shown) ul.appendChild(el('li', 'empty', 'Chưa có bài nào trong thể loại này. Bấm nút nhãn ở một bài để chuyển nó vào đây.'));
+  if (!shown && findQ.length) ul.appendChild(el('li', 'empty', 'Không tìm thấy bài nào. Thử gõ ngắn hơn.'));
+  else if (!shown) ul.appendChild(el('li', 'empty', 'Chưa có bài nào trong thể loại này. Bấm nút nhãn ở một bài để chuyển nó vào đây.'));
 }
 let lrcTarget = -1;
+// ---- Tìm bài: theo tên, ca sĩ, tên file hoặc một câu trong lời; gõ không dấu cũng được ----
+let findQ = [], findHit = null;
+const found = s => !findQ.length || findHit.has(s);
+function runFind(){ // ưu tiên tên bài và ca sĩ; không có thì mới tìm trong lời
+  const nm = s => ' ' + normT(s.title + ' ' + (s.artist || '') + ' ' + s.name), ly = s => s.hay && s.hayL === s.lrc ? s.hay : (s.hayL = s.lrc, s.hay = ' ' + normT((s.lrc || '').replace(/\[[^\]]*\]|<[\d:.]+>/g, ' ')));
+  const all = findQ.join(' '), by = (f, ws) => playlist.filter(s => { const h = f(s); return ws.every(w => h.includes(' ' + w)); }), ways = [[nm, [all]], [nm, findQ], [ly, [all]], [s => nm(s) + ly(s), findQ]];
+  let r = []; for (const [f, ws] of ways){ r = by(f, ws); if (r.length) break; } findHit = new Set(r);
+}
+function setFind(v){ const t = normT(v).trim(); findQ = t ? t.split(/ +/) : []; if (t) runFind(); $('plFindX').hidden = !v; $('plDlg').classList.toggle('finding', !!t); renderPlaylist(); renderCatChips(); }
+$('plFind').oninput = e => setFind(e.target.value); $('plFindX').innerHTML = IC.x; $('plFindX').onclick = () => { $('plFind').value = ''; setFind(''); $('plFind').focus(); };
+$('plDlg').addEventListener('close', () => { if (findQ.length){ $('plFind').value = ''; setFind(''); } });
+$('plFind').onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); $('plFind').blur(); } };
 
 function loadSong(i, auto, fromSeq){
   const s = playlist[i]; if (!s) return;
-  cur = i; syncMode = false; $('syncbar').hidden = true;
+  cur = i; qFrom = null; syncMode = false; $('syncbar').hidden = true;
   if (!scope || inCat(s, scope)) lastIn = s;
   if (shuffle && !fromSeq) sOrder = [];
   audio.src = s.off && s.mem ? s.mem : s.url; audio.loop = repeat === 'one'; let retry = false;
   audio.onerror = async () => {
     if (s.off && !retry){ // không đọc được qua sw.js: lấy thẳng từ bộ nhớ, còn nếu máy đã xóa mất bản tải thì nghe từ mạng
       retry = true; const at = audio.currentTime; await warm(s); if (playlist[cur] !== s) return;
-      if (s.mem && audio.src !== s.mem) audio.src = s.mem; else { s.url = s.net; s.off = false; audio.src = s.url; }
+      if (s.mem && audio.src !== s.mem) audio.src = s.mem; else { s.url = s.stale || s.net; s.stale = ''; s.off = false; audio.src = s.url; }
       if (at) audio.addEventListener('loadedmetadata', () => { audio.currentTime = at; }, {once: true});
       if (auto) audio.play().catch(() => {}); return;
     }
@@ -1184,11 +1219,19 @@ $('rep').onclick = () => setRepeat(repeat === 'all' ? 'one' : repeat === 'one' ?
 $('prev').onclick = () => {
   if (cur < 0) return;
   const q = seq(), pos = q.indexOf(playlist[cur]);
-  if (audio.currentTime > 3 || pos <= 0) jump(0); else loadSong(playlist.indexOf(q[pos - 1]), true, true);
+  if (qFrom && audio.currentTime <= 3) loadSong(playlist.indexOf(qFrom), true, true); else if (audio.currentTime > 3 || pos <= 0) jump(0); else loadSong(playlist.indexOf(q[pos - 1]), true, true);
 };
 $('next').onclick = () => { if (cur < 0) return; advance(true); };
 $('qclear').onclick = () => { queue = []; renderPlaylist(); plmsg('Đã xóa danh sách chờ.'); };
 $('qLoop').onclick = () => setQLoop(!qLoop());
+// Phím tắt: Cách = dừng/phát, ←/→ = tua 5 giây, Shift+←/→ hoặc P/N = bài trước/kế, ↑/↓ = âm lượng, M = tắt tiếng, / = tìm bài
+document.addEventListener('keydown', e => {
+  if (syncMode || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || !$('moveLayer').hidden) return;
+  const tg = e.target, tag = tg.tagName; if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) && !(tag === 'INPUT' && tg.type === 'range' && e.key === ' ')) return; if (tag === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+  const vol = d => { const v = $('vol'); if (v.hidden) return; v.value = Math.max(0, Math.min(100, +v.value + d)); v.oninput(); flash('Âm lượng ' + v.value + '%'); };
+  const act = {' ': () => playBtn.onclick(), ArrowLeft: () => e.shiftKey ? $('prev').click() : jump(Math.max(0, now() - 5)), ArrowRight: () => e.shiftKey ? $('next').click() : jump(Math.min(total(), now() + 5)), ArrowUp: () => vol(5), ArrowDown: () => vol(-5), m: () => $('mute').click(), n: () => $('next').click(), p: () => $('prev').click(), '/': () => { $('plBtn').click(); $('plFind').focus(); }}[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+  if (act){ e.preventDefault(); act(); }
+});
 $('shuf').onclick = () => setShuffle(!shuffle, true);
 $('plBtn').onclick = () => { renderPlaylist(); $('plDlg').showModal(); };
 $('plClose').onclick = () => $('plDlg').close();
@@ -1214,7 +1257,7 @@ function setMediaMeta(s){
   if (!('mediaSession' in navigator)) return;
   try{
     if (artSrc === null) artSrc = planetArt() || '';
-    navigator.mediaSession.metadata = new MediaMetadata({title: s.title, artist: 'Bài ' + (cur + 1) + '/' + playlist.length, artwork: artSrc ? [{src: artSrc, sizes: '256x256', type: artSrc.indexOf('image/jpeg') > 0 ? 'image/jpeg' : 'image/png'}] : []});
+    navigator.mediaSession.metadata = new MediaMetadata({title: s.title, artist: s.artist || 'Là vì em', artwork: artSrc ? [{src: artSrc, sizes: '256x256', type: artSrc.indexOf('image/jpeg') > 0 ? 'image/jpeg' : 'image/png'}] : []});
   }catch(e){}
 }
 if ('mediaSession' in navigator){
@@ -1244,6 +1287,24 @@ SONGS.forEach(c => {
   playlist.push({name: c.file, title: c.title || c.file.replace(/\.[^.]+$/, ''), url: c.file, lrc: (c.lrc || '').trim() ? c.lrc : getLrc(c.file)});
 });
 if (playlist.length) loadSong(0, false); else loadText(SAMPLE);
+// ---------- Đếm ngày bên nhau ----------
+const LOVE_DAY = '2027-03-25'; // ngày mặc định (năm-tháng-ngày), đổi riêng từng máy ở Tùy chỉnh → Nền
+(function(){
+  let c = {d: LOVE_DAY, on: true}; try{ const j = JSON.parse(localStorage.getItem('lve-love') || 'null'); if (j){ if (/^\d{4}-\d\d-\d\d$/.test(j.d)) c.d = j.d; if (typeof j.on === 'boolean') c.on = j.on; } }catch(e){}
+  const day = d => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); let last = null, party = false;
+  function text(){
+    const [y, m, d] = c.d.split('-').map(Number), T = new Date(), n = day(T) - Math.round(Date.UTC(y, m - 1, d) / 864e5), years = T.getFullYear() - y; party = false;
+    if (n < 0) return 'Còn ' + -n + ' ngày';
+    if (n === 0){ party = true; return 'Hôm nay là ngày của tụi mình'; }
+    if (years > 0 && T.getMonth() + 1 === m && T.getDate() === d){ party = true; return 'Kỷ niệm ' + years + ' năm bên nhau'; }
+    party = n % 100 === 0; return 'Bên nhau ' + n + ' ngày';
+  }
+  function paint(){ const t = text(), b = $('love'); b.textContent = t + ' '; b.appendChild(el('i', '', '♥')); b.hidden = !c.on; $('loveNow').textContent = (/^Còn/.test(t) ? t + ' nữa đến ngày của hai bạn' : t) + ' ♥'; $('loveOn').setAttribute('aria-checked', c.on); $('loveDate').value = c.d; last = day(new Date()); }
+  const save = () => { try{ localStorage.setItem('lve-love', JSON.stringify(c)); }catch(e){} paint(); };
+  $('loveOn').onclick = () => { c.on = !c.on; save(); }; $('loveDate').onchange = e => { if (e.target.value){ c.d = e.target.value; save(); } };
+  paint(); setInterval(() => { if (day(new Date()) !== last) paint(); }, 60000);
+  let k = 0; const cheer = () => { if (!party || !c.on || k++ > 7 || document.hidden) return; cuteBurst($('stage')); setTimeout(cheer, 900); }; setTimeout(cheer, 1500); // ngày đặc biệt: tim bay khắp màn hình
+})();
 // ---------- Thư viện nhạc lưu trên thiết bị (IndexedDB) ----------
 const DB = {
   open(){
@@ -1267,10 +1328,22 @@ function persistSong(it, file){
 }
 function forgetSong(it){ if (it && it.id != null) try{ DB.run('readwrite', st => st.delete(it.id)).catch(() => {}); }catch(e){} }
 const plmsg = t => { $('plmsg').textContent = t; };
+// Nhớ bài và chỗ đang nghe để lần sau mở lại nghe tiếp
+let lastSave = 0;
+const saveSpot = () => { if (cur >= 0 && audio.src && playlist[cur] && !syncMode) try{ localStorage.setItem('lve-last', JSON.stringify({n: playlist[cur].name, t: Math.floor(audio.currentTime)})); }catch(e){} };
+audio.addEventListener('timeupdate', () => { if (!audio.paused && Date.now() - lastSave > 4000){ lastSave = Date.now(); saveSpot(); } });
+audio.addEventListener('pause', () => { if (audio.currentTime > 0) saveSpot(); }); addEventListener('pagehide', () => { if (audio.currentTime > 0) saveSpot(); });
+function resumeLast(){
+  let l = null; try{ l = JSON.parse(localStorage.getItem('lve-last') || 'null'); }catch(e){}
+  const i = l ? playlist.findIndex(s => s.name === l.n && (navigator.onLine || onDevice(s))) : -1;
+  loadSong(i >= 0 ? i : Math.max(0, playlist.indexOf(playable(scoped())[0])), false);
+  if (i < 0 || !(l.t > 3)) return;
+  const s = playlist[i]; audio.addEventListener('loadedmetadata', () => { if (playlist[cur] === s && !audio.currentTime && l.t < audio.duration - 8){ audio.currentTime = l.t; tick(true); } }, {once: true});
+}
 async function restoreLibrary(){
   let built = [], builtPh = [], libCats = [];
   try{ const r = await fetch('library.json', {cache: 'no-cache'}); if (r.ok){ const j = await r.json(); built = (j.songs || []).filter(c => c.file); builtPh = (j.photos || []).filter(c => c.file); if (Array.isArray(j.cats)) libCats = j.cats.filter(x => x && x.id && x.name); } }catch(e){}
-  built.forEach(c => playlist.push({name: c.file, title: c.title || c.file.replace(/\.[^.]+$/, ''), url: 'songs/' + c.file.split('/').map(encodeURIComponent).join('/'), lrc: getLrc(c.file) || c.lrc || '', cat: c.cat || ''}));
+  built.forEach(c => playlist.push({name: c.file, title: c.title || c.file.replace(/\.[^.]+$/, ''), url: 'songs/' + c.file.split('/').map(encodeURIComponent).join('/') + (c.v ? '?v=' + c.v : ''), lrc: getLrc(c.file) || c.lrc || '', cat: c.cat || '', artist: c.artist || '', v: c.v || 0}));
   try{ if (libCats.length && localStorage.getItem('lve-catlist') === null) cats = libCats.map((c, k) => ({id: c.id, name: c.name, color: c.color || PAL[k % PAL.length]})); }catch(e){}
   await attachOffline();
   let recs = []; try{ recs = (await DB.run('readonly', st => st.getAll())) || []; }catch(e){}
@@ -1278,7 +1351,7 @@ async function restoreLibrary(){
   recs.forEach(r => { if (!playlist.some(x => x.name === r.name)) playlist.push({id: r.id, name: r.name, title: r.title, url: URL.createObjectURL(r.blob), blob: true, lrc: getLrc(r.name)}); });
   applyOrder(); restoreQ();
   ensureScope();
-  if (playlist.length && cur < 0) loadSong(Math.max(0, playlist.indexOf(playable(scoped())[0])), false); else renderPlaylist();
+  if (playlist.length && cur < 0) resumeLast(); else renderPlaylist();
   builtPh.forEach(c => photos.push({name: c.file, url: 'photos/' + c.file.split('/').map(encodeURIComponent).join('/'), builtin: true}));
   let prs = []; try{ prs = (await DB.run('readonly', st => st.getAll(), 'photos')) || []; }catch(e){}
   prs.forEach(r => { if (!photos.some(x => x.name === r.name)) photos.push({id: r.id, name: r.name, url: URL.createObjectURL(r.blob), blob: true}); });
@@ -1328,7 +1401,7 @@ async function buildBackup(){
   for (const it of playlist){
     let nm = it.name, k = 1; while (used.has(nm)) nm = (k++) + '_' + it.name; used.add(nm);
     files.push({name: 'songs/' + nm, data: new Uint8Array(await (await (await fetch(it.url)).blob()).arrayBuffer())});
-    songs.push({title: it.title, file: nm, lrc: it.lrc || '', cat: catOf(it)});
+    songs.push({title: it.title, artist: it.artist || '', file: nm, lrc: it.lrc || '', cat: catOf(it), ...(it.v ? {v: it.v} : {})});
   }
   const phs = [], usedP = new Set();
   for (const p of photos){
@@ -1406,14 +1479,16 @@ function hasLib(){ return isWeb() && playlist.some(s => s.lib); } // trang có n
 // Khi mất mạng: bỏ qua các bài chưa tải, để vòng lặp không bị đứng lại giữa chừng.
 function playable(list){ if (navigator.onLine) return list; const ok = list.filter(onDevice); return ok.length ? ok : list; }
 const absUrl = u => new URL(u, document.baseURI).href;
-function markSaved(s){ if (s.off) return; s.net = s.url; s.url += '?luu=1'; s.off = true; }
+const noV = u => { const x = new URL(u, document.baseURI); return x.origin + x.pathname; };
+function markSaved(s, old){ if (s.off) return; if (old){ s.stale = s.url; s.url = old; } s.net = s.url; s.url += (s.url.includes('?') ? '&' : '?') + 'luu=1'; s.off = true; }
 async function attachOffline(){ // đánh dấu các bài đã tải từ lần trước
   const lib = playlist.filter(s => !s.blob); lib.forEach(s => { s.lib = true; });
   if (!isWeb() || !('caches' in window)) return;
   try{
     if (!(await caches.has(MEDIA))) return;
-    const c = await caches.open(MEDIA), have = (await c.keys()).map(r => r.url), known = new Set(lib.map(s => absUrl(s.net || s.url)));
-    lib.forEach(s => { if (!s.off && have.includes(absUrl(s.url))) markSaved(s); });
+    const c = await caches.open(MEDIA), have = (await c.keys()).map(r => r.url);
+    lib.forEach(s => { if (s.off) return; if (have.includes(absUrl(s.url))) markSaved(s); else { const o = have.find(u => noV(u) === noV(s.url)); if (o) markSaved(s, o); } });
+    const known = new Set(lib.map(s => absUrl(s.net || s.url)));
     if (lib.length) for (const u of have) if (!known.has(u)) await c.delete(u); // bài đã bỏ khỏi library.json thì dọn luôn
     if (cur >= 0 && playlist[cur].off && audio.paused) audio.src = playlist[cur].url;
   }catch(e){}
@@ -1427,7 +1502,7 @@ async function warm(s){
 }
 async function warmAround(){
   const c = playlist[cur]; if (!c || !isWeb()) return;
-  const q = seq(), k = q.indexOf(c), nx = queue.length && !qLoop() ? queue[0] : k >= 0 && k + 1 < q.length ? q[k + 1] : shuffle ? null : q[0];
+  const q = seq(), k = q.indexOf(qFrom || c), nx = queue.length && !qLoop() ? queue[0] : k >= 0 && k + 1 < q.length ? q[k + 1] : shuffle ? null : q[0];
   await warm(c); await warm(nx);
   if (c === playlist[cur] && c.mem && audio.paused && !audio.currentTime && audio.src !== c.mem) audio.src = c.mem;
   warmed = warmed.filter(s => { if (s === c || s === nx || s === playlist[cur]) return true; URL.revokeObjectURL(s.mem); s.mem = null; return false; });
@@ -1450,7 +1525,7 @@ const saveWant = () => { try{ localStorage.setItem('lve-dl', JSON.stringify(want
 const isOn = id => want.on.includes('') || want.on.includes(id);
 const wanted = s => want.one.includes(s.name) || (isOn(catKey(s)) && !want.skip.includes(s.name));
 const libOf = id => playlist.filter(s => s.lib && (!id || inCat(s, id)));
-const pending = () => playlist.filter(s => s.lib && !onDevice(s) && wanted(s) && !(s.fail > 1));
+const pending = () => playlist.filter(s => s.lib && !(s.fail > 1) && (s.stale || (!onDevice(s) && wanted(s))));
 async function syncDl(auto){
   if (job || dlPause || !navigator.onLine || !isWeb() || !('caches' in window) || !pending().length) return;
   const net = navigator.connection; if (auto && net && (net.type === 'cellular' || net.saveData)) return; // tự tải thì không dùng dữ liệu di động
@@ -1465,10 +1540,12 @@ async function syncDl(auto){
         const s = pending().find(x => !x.busy); if (!s) return;
         s.busy = true; dlPaint(s);
         try{
-          const r = await fetch(s.url, {signal: j.ac.signal});
+          const to = s.stale || s.url, r = await fetch(to, {signal: j.ac.signal});
           if (r.status !== 200 || /text\/html/.test(r.headers.get('content-type') || '')) throw new Error('http');
-          await c.put(s.url, r);
-          if (wanted(s)){ markSaved(s); s.fail = 0; j.ok++; } else await c.delete(absUrl(s.url)); // vừa tắt trong lúc đang tải
+          await c.put(to, r);
+          if (s.stale === to){ const o = absUrl(s.net); s.off = false; s.url = to; s.stale = ''; markSaved(s); s.fail = 0; j.fix = (j.fix || 0) + 1; await c.delete(o); }
+          else if (s.off) await c.delete(absUrl(to)); // vừa bị xóa khỏi máy trong lúc tải bản mới
+          else if (wanted(s)){ markSaved(s); s.fail = 0; j.ok++; } else await c.delete(absUrl(s.url)); // vừa tắt trong lúc đang tải
         }catch(e){ if (e && e.name === 'QuotaExceededError') j.full = true; else if (!j.stop && navigator.onLine) s.fail = (s.fail || 0) + 1; }
         s.busy = false; dlPaint(s);
       }
@@ -1477,14 +1554,14 @@ async function syncDl(auto){
   }catch(e){}
   job = null; if (lock) lock.release().catch(() => {}); if (APP) APP.keepScreen(false);
   const bad = playlist.filter(s => s.fail > 1).length, left = pending().length;
-  dlMsg = j.full ? 'Máy hết dung lượng nên chỉ tải được ' + j.ok + ' bài.' : j.stop ? 'Đã tạm dừng, còn ' + left + ' bài.' : left ? 'Mất mạng nên còn ' + left + ' bài chưa tải. Có mạng lại sẽ tự tải tiếp.' : bad ? bad + ' bài không tải được. Kiểm tra lại file trong thư mục songs.' : j.ok ? 'Đã tải xong ' + j.ok + ' bài. Giờ tắt mạng vẫn nghe được.' : '';
+  dlMsg = j.full ? 'Máy hết dung lượng nên chỉ tải được ' + j.ok + ' bài.' : j.stop ? 'Đã tạm dừng, còn ' + left + ' bài.' : left ? 'Mất mạng nên còn ' + left + ' bài chưa tải. Có mạng lại sẽ tự tải tiếp.' : bad ? bad + ' bài không tải được. Kiểm tra lại file trong thư mục songs.' : j.ok ? 'Đã tải xong ' + j.ok + ' bài. Giờ tắt mạng vẫn nghe được.' : j.fix ? 'Đã cập nhật ' + j.fix + ' bài sang bản mới.' : '';
   if (j.full) dlPause = true;
   dlPaint(); warmSoon(); if ($('plDlg').open) renderCatChips(); // cập nhật số ở ô “Đã tải”
   if (!j.stop && !j.full && j.ok && left && navigator.onLine) syncDl(auto);
 }
 async function removeSaved(list){
   try{ const c = await caches.open(MEDIA); for (const s of list) if (s.off) await c.delete(absUrl(s.net)); }catch(e){}
-  list.forEach(s => { if (s.off){ s.url = s.net; s.off = false; } });
+  list.forEach(s => { if (s.off){ s.url = s.stale || s.net; s.stale = ''; s.off = false; } });
   ensureScope(); dlPaint(); if (!dragging) renderPlaylist();
 }
 function setWant(id, on){ // công tắc “Tải xuống” của một thể loại, id = '' là tất cả
@@ -2010,7 +2087,7 @@ let spaceKick = null, solarApi = null;
         if (shoot.life <= 0){ shoot = null; nextShoot = t + 4000 + Math.random() * 6000; }
       }
     }
-    requestAnimationFrame(frame);
+    nextFrame(frame, html.dataset.bg === 'anime' || html.dataset.bg === 'photo');
   }
   spaceKick = () => { if (running || html.dataset.bg === 'black') return; running = true; last = performance.now(); requestAnimationFrame(frame); };
   resize(); addEventListener('resize', resize); spaceKick();
@@ -2233,7 +2310,7 @@ void main(){
     vx += (mx - vx) * .05; vy += (my - vy) * .05; gl.viewport(0, 0, W, H); gl.uniform2f(P.res, W, H); gl.uniform4f(P.rect, ...r); gl.uniform1f(P.t, t); gl.uniform1f(P.wide, wide ? 1 : 0); gl.uniform1f(P.asp, ai);
     gl.uniform2f(P.view, Math.sin(t * .42) * .8 + vx, Math.cos(t * .31) * .5 + vy); gl.uniform1f(P.amp, cur.man ? .04 : .026); gl.uniform1f(P.hasMan, cur.man ? 1 : 0); gl.uniform2f(P.sun, ...(cur.sun || [.5, 0])); gl.uniform1f(P.sunK, cur.sun ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  function loop(now){ raf = 0; if (!on || cv.hidden) return; if (REDUCE || !cfg.live){ draw(now); return; } if (++frameN % 2) draw(now); raf = requestAnimationFrame(loop); } // 30 hình/giây là đủ mượt, đỡ nóng máy
+  function loop(now){ raf = 0; if (!on || cv.hidden) return; if (REDUCE || !cfg.live){ draw(now); return; } draw(now); raf = 1; nextFrame(loop, true); } // 30 hình/giây là đủ mượt, đỡ nóng máy
   const kick = () => { if (!raf && on) raf = requestAnimationFrame(loop); };
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); }); cv.addEventListener('webglcontextrestored', () => { gl = null; if (on) open(cur); });
   addEventListener('resize', () => { kick(); if (on && cur && cur.clip && cur.side !== side()) open(cur); }); // xoay máy: đổi sang bản dọc/ngang
@@ -2367,7 +2444,8 @@ function xmasBurst(elm){ // chạy thêm bên cạnh hiệu ứng tim, không th
   const cv = $('xmas'), g = cv.getContext('2d'), D = Math.min(window.devicePixelRatio || 1, 2), TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a);
   const COL = ['#ff4b55', '#ffc83d', '#3ddc84', '#4db8ff', '#ff7ad1'], AMT = [['Ít', .5], ['Vừa', 1], ['Nhiều', 2]];
   let W = 0, H = 0, flakes = [], bulbs = [], wire = null, trail = [], fly = null, nextFly = 5000, last = 0, running = false, wind = 0, pace = 1;
-  try{ const j = JSON.parse(localStorage.getItem('lve-xmas') || 'null'); if (j) Object.keys(xm).forEach(k => { if (typeof j[k] === typeof xm[k]) xm[k] = j[k]; }); }catch(e){}
+  try{ const j = JSON.parse(localStorage.getItem('lve-xmas') || 'null'); if (j) Object.keys(xm).forEach(k => { if (typeof j[k] === typeof xm[k]) xm[k] = j[k]; }); if (j && j.on === false && j.auto === undefined) xm.auto = false; }catch(e){}
+  if (xm.auto) xm.on = xmSeason();
 
   // ---- hình vẽ sẵn để chạy nhẹ máy ----
   const sprite = (sz, f) => { const c = document.createElement('canvas'); c.width = c.height = sz; f(c.getContext('2d'), sz / 2); return c; };
@@ -2494,7 +2572,7 @@ function xmasBurst(elm){ // chạy thêm bên cạnh hiệu ứng tim, không th
     if (xm.snow) drawSnow(t, dt);
     if (xm.lights) drawLights(t);
     if (REDUCE){ running = false; return; } // máy bật “giảm chuyển động”: chỉ vẽ cảnh tĩnh
-    requestAnimationFrame(frame);
+    nextFrame(frame, true);
   }
   const kick = () => { if (running) return; running = true; last = performance.now(); requestAnimationFrame(frame); };
   function fill(){ const n = want(); while (flakes.length < n) flakes.push(mkFlake(true)); flakes.length = n; }
@@ -2510,7 +2588,7 @@ function xmasBurst(elm){ // chạy thêm bên cạnh hiệu ứng tim, không th
   AMT.forEach(([n, v]) => { const b = el('button', '', n); b.type = 'button'; b.dataset.n = v; b.setAttribute('role', 'radio'); b.onclick = () => { xm.amt = v; xm.snow = true; apply(true); }; $('xmAmt').appendChild(b); });
   BGS.slice(-3).forEach(([n, a, b]) => { const x = el('button'); x.type = 'button'; const i = dot({color: mixHex(a, '#ffffff', .15)}); x.append(i, document.createTextNode(n)); x.onclick = () => setBgColors(a, b, true); $('xmBg').appendChild(x); });
   { const x = el('button', '', 'Màu mặc định'); x.type = 'button'; x.onclick = () => clearBgColors(true); $('xmBg').appendChild(x); }
-  document.querySelectorAll('#pXm .switch').forEach(b => { b.onclick = () => { const k = b.dataset.x; xm[k] = !xm[k]; if (k === 'sleigh' && xm.sleigh) nextFly = performance.now() + 1500; apply(true); }; });
+  document.querySelectorAll('#pXm .switch').forEach(b => { b.onclick = () => { const k = b.dataset.x; xm[k] = !xm[k]; if (k === 'on') xm.auto = false; if (k === 'auto' && xm.auto) xm.on = xmSeason(); if (k === 'sleigh' && xm.sleigh) nextFly = performance.now() + 1500; apply(true); }; });
   $('xmFly').onclick = () => { $('bgDlg').close(); xm.sleigh = true; apply(true); trail = []; launch(performance.now()); };
   if (REDUCE){ $('xmFlyRow').hidden = true; $('xmNote').textContent = 'Máy bạn đang bật “Giảm chuyển động” nên tuyết và đèn đứng yên, xe tuần lộc không bay. Tắt mục đó trong cài đặt máy để xem đầy đủ.'; }
   resize(); apply(false); addEventListener('resize', resize);
@@ -2624,13 +2702,13 @@ function xmasBurst(elm){ // chạy thêm bên cạnh hiệu ứng tim, không th
 // ---------- Ảnh của em: ảnh đại diện, thư viện ảnh, ảnh làm nền ----------
 const photoKey = p => (p.builtin ? 'b:' : 'u:') + p.name;
 const saveAvatar = () => { try{ localStorage.setItem('lve-avatar', avatarKey); }catch(e){} };
-function avatarPhoto(){ return photos.find(p => photoKey(p) === avatarKey) || photos[0]; }
+function avatarPhoto(){ return photos.find(p => !p.bad && photoKey(p) === avatarKey) || photos.find(p => !p.bad); } // bad: ảnh có trong danh sách nhưng không mở được
 try{ avatarKey = localStorage.getItem('lve-avatar') || ''; }catch(e){}
 
 function applyAvatar(){
   const p = avatarPhoto(), c = $('cover'), im = $('coverImg');
   c.classList.toggle('has-photo', !!p);
-  if (p){ im.src = p.url; im.hidden = false; } else { im.removeAttribute('src'); im.hidden = true; }
+  if (p){ im.onerror = () => { if (navigator.onLine && !p.blob){ p.bad = true; photosChanged(); } }; im.src = p.url; im.hidden = false; } else { im.removeAttribute('src'); im.hidden = true; }
   refreshArt();
 }
 function refreshArt(){
@@ -2652,7 +2730,7 @@ function renderPhotos(){
   const g = $('phgrid'); g.innerHTML = '';
   if (!photos.length){ g.appendChild(el('p', 'phempty', 'Chưa có ảnh nào. Bấm “+ Thêm ảnh” để chọn ảnh của em từ máy bạn.')); return; }
   const av = avatarPhoto();
-  photos.forEach((p, i) => {
+  photos.filter(p => !p.bad).forEach((p, i) => {
     const d = el('div', 'ph' + (p === av ? ' av' : ''));
     const b = el('button', 'pick'); b.title = 'Đặt làm ảnh đại diện'; b.setAttribute('aria-label', 'Đặt ảnh ' + (i + 1) + ' làm ảnh đại diện');
     const im = document.createElement('img'); im.src = p.url; im.alt = ''; im.loading = 'lazy'; b.append(im);

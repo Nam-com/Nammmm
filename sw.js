@@ -1,5 +1,5 @@
-// Sửa file này thì tăng số ở V (v18 → v19…); sửa index.html hay library.json thì không cần.
-const V = 'lve-v18', MEDIA = 'lve-media-v1', SHELL = ['./manifest.webmanifest', './icon-v2-192.png', './icon-v2-512.png', './library.json'];
+// Sửa file này thì tăng số ở V (v19 → v20…); sửa index.html hay library.json thì không cần.
+const V = 'lve-v19', MEDIA = 'lve-media-v1', SHELL = ['./manifest.webmanifest', './icon-v2-192.png', './icon-v2-512.png', './library.json'];
 const FONTS = 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800&display=swap';
 const fresh = u => new Request(u, {cache: 'no-cache'}), enc = f => f.split('/').map(encodeURIComponent).join('/');
 // Trang bị máy chủ chuyển hướng (vd /index.html → /) thì tạo bản sạch, nếu không trình duyệt sẽ từ chối dùng lại.
@@ -45,7 +45,8 @@ async function savedFirst(req, e, refresh){
 }
 // Phát nhạc đã tải: trình phát (nhất là iPhone) đòi từng đoạn file nên phải trả lời đúng kiểu 206.
 async function savedSong(req, u){
-  const r = await (await caches.open(MEDIA)).match(u.origin + u.pathname); if (!r) return fetch(req);
+  const key = new URL(u); key.searchParams.delete('luu'); // giữ lại ?v= (phiên bản file), chỉ bỏ dấu “luu”
+  const r = await (await caches.open(MEDIA)).match(key.href); if (!r) return fetch(req);
   const b = await r.blob(), n = b.size, type = r.headers.get('content-type') || 'audio/mpeg', m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') || '');
   if (!m || (!m[1] && !m[2])) return new Response(b, {headers: {'Content-Type': type, 'Content-Length': n, 'Accept-Ranges': 'bytes'}});
   const a = m[1] ? +m[1] : Math.max(0, n - m[2]), z = m[1] && m[2] ? Math.min(+m[2], n - 1) : n - 1;
