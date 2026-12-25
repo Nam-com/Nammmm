@@ -137,8 +137,8 @@ textarea{width:100%;height:min(42dvh,380px);background:var(--ta);color:var(--fg)
 #plDlg{overflow:auto}
 #plist li,#qlist li{display:flex;align-items:center;gap:4px;border-radius:14px;transition:background .2s}
 #plist li.empty,#qlist li.empty{padding:18px 10px;color:var(--mute);font-size:14px;line-height:1.5}
-#plist li.act{background:var(--act)}
-#plist li.act .plt{color:var(--acc2)}
+#plist li.act,#qlist li.act{background:var(--act)}
+#plist li.act .plt,#qlist li.act .plt{color:var(--acc2)}
 .plact.qon{color:var(--acc2)}
 .qh{display:flex;align-items:center;justify-content:space-between;margin-bottom:0}
 button.link{min-width:0;min-height:30px;padding:0 10px;border:0;background:none;color:var(--acc2);font-size:12px;letter-spacing:0;text-transform:none}
@@ -382,6 +382,7 @@ html.xm-snow .tools button,html.xm-snow .pill,html.xm-snow .vol .spd,html.xm-sno
   <div class="plhead"><h2>Danh sách phát</h2><button id="plClose" class="ico" aria-label="Đóng"></button></div>
   <div class="sech qh"><span>Danh sách chờ</span><button id="qclear" class="link" type="button">Xóa hết</button></div>
   <ul id="qlist"></ul>
+  <div class="switchrow" style="padding-top:4px"><span>Lặp lại danh sách chờ</span><button id="qLoop" class="switch" type="button" role="switch" aria-checked="false" aria-label="Lặp lại danh sách chờ"></button></div>
   <div class="sech qh"><span>Thể loại</span><button id="catManage" class="link" type="button">Quản lý</button></div>
   <div class="chips catchips" id="catChips" role="radiogroup" aria-label="Lọc theo thể loại"></div>
   <div class="catbar" id="catBar" hidden></div>
@@ -479,7 +480,7 @@ html.xm-snow .tools button,html.xm-snow .pill,html.xm-snow .vol .spd,html.xm-sno
 
 <dialog id="loopDlg" aria-label="Lặp lại theo thể loại">
   <div class="plhead"><h2>Lặp lại theo thể loại</h2><button id="loopClose" class="ico" aria-label="Đóng"></button></div>
-  <p class="lpintro">Chọn một thể loại, các bài trong đó sẽ được phát đi phát lại cho đến khi bạn đổi.</p>
+  <p class="lpintro">Chọn một thể loại hoặc danh sách chờ của bạn, các bài trong đó sẽ được phát đi phát lại cho đến khi bạn đổi.</p>
   <div id="loopList" role="radiogroup" aria-label="Thể loại để lặp lại"></div>
   <div class="plfoot"><span>Bài nằm sai thể loại? Mở danh sách rồi bấm nút nhãn cạnh bài để chuyển.</span><button id="loopPl" type="button" style="padding:0 16px">Mở danh sách</button></div>
 </dialog>
@@ -800,9 +801,10 @@ function catOf(s){
   return '';
 }
 const catKey = s => catOf(s) || '_none';
-const inCat = (s, id) => id === '_off' ? onDevice(s) : catKey(s) === id; // '_off' = mục “Đã tải”
-const catById = id => id === '_off' ? {id: '_off', name: 'Đã tải', color: '#2fbf71'} : id === '_none' ? {id: '_none', name: 'Chưa phân loại', color: '#8a8fa3'} : cats.find(c => c.id === id);
-const scoped = () => scope ? playlist.filter(s => inCat(s, scope)) : playlist;
+const inCat = (s, id) => id === '_queue' ? queue.includes(s) : id === '_off' ? onDevice(s) : catKey(s) === id; // '_off' = mục “Đã tải”
+const catById = id => id === '_queue' ? {id: '_queue', name: 'Danh sách chờ', color: '#ffd166'} : id === '_off' ? {id: '_off', name: 'Đã tải', color: '#2fbf71'} : id === '_none' ? {id: '_none', name: 'Chưa phân loại', color: '#8a8fa3'} : cats.find(c => c.id === id);
+const qLoop = () => scope === '_queue'; // đang lặp danh sách chờ: bài nghe xong không bị lấy ra khỏi danh sách
+const scoped = () => qLoop() ? queue.filter(s => playlist.includes(s)) : scope ? playlist.filter(s => inCat(s, scope)) : playlist;
 function ensureScope(){
   if (scope && !scoped().length){ scope = ''; try{ localStorage.setItem('lve-scope', ''); }catch(e){} sOrder = []; if (shuffle) buildOrder(); }
 }
@@ -848,7 +850,15 @@ function setShuffle(v, save){
   if (save){ try{ localStorage.setItem('lve-shuffle', v ? '1' : '0'); }catch(e){} flash(v ? 'Phát ngẫu nhiên: Bật' : 'Phát lần lượt theo danh sách'); }
 }
 // ---- Danh sách chờ (như Spotify): bài trong hàng chờ phát ngay sau bài đang nghe, rồi xếp liền nhau trong danh sách phát ----
+const saveQ = () => { try{ localStorage.setItem('lve-queue', JSON.stringify(queue.map(s => s.name))); }catch(e){} };
+function restoreQ(){ let q = []; try{ q = JSON.parse(localStorage.getItem('lve-queue') || '[]'); }catch(e){} if (Array.isArray(q)) queue = q.map(n => playlist.find(s => s.name === n)).filter(Boolean); }
+function setQLoop(v){ // công tắc “Lặp lại danh sách chờ”: không cắt ngang bài đang nghe
+  if (v && !queue.length){ plmsg('Hãy bấm ＋ cạnh vài bài bên dưới để cho vào danh sách chờ trước.'); renderPlaylist(); return; }
+  if (v && repeat !== 'all') setRepeat('all', true);
+  setScope(v ? '_queue' : ''); plmsg(v ? 'Sẽ phát đi phát lại ' + queue.length + ' bài trong danh sách chờ, theo đúng thứ tự bạn xếp.' : 'Đã tắt lặp. Bài chờ nghe xong sẽ được lấy ra khỏi danh sách như trước.');
+}
 function qLayout(){
+  if (qLoop()) return; // đang lặp thì giữ nguyên thứ tự danh sách phát
   const curSong = playlist[cur], inQ = new Set(queue);
   playlist = playlist.filter(x => !inQ.has(x) || x === curSong);
   let at = curSong ? playlist.indexOf(curSong) : -1;
@@ -858,12 +868,12 @@ function qLayout(){
   if (cur >= 0 && !$('status').textContent.startsWith('Không')) $('status').textContent = statusText();
   if (cur >= 0) setMediaMeta(playlist[cur]);
 }
-function qSync(){ const b = $('qbadge'); b.hidden = !queue.length; b.textContent = queue.length; }
+function qSync(){ saveQ(); $('qLoop').setAttribute('aria-checked', qLoop()); const b = $('qbadge'); b.hidden = !queue.length; b.textContent = queue.length; }
 function moveQ(from, to){ const [x] = queue.splice(from, 1); queue.splice(to, 0, x); qLayout(); renderPlaylist(); }
 // Sang bài kế: ưu tiên hàng chờ, hết hàng chờ thì theo thứ tự danh sách (hoặc ngẫu nhiên)
 function advance(force){
   queue = queue.filter(x => playlist.includes(x));
-  if (queue.length){ const x = queue.shift(); loadSong(playlist.indexOf(x), true, true); return true; }
+  if (queue.length && !qLoop()){ const x = queue.shift(); loadSong(playlist.indexOf(x), true, true); return true; }
   const n = nextIdx(force);
   if (n >= 0){ loadSong(n, true, true); return true; }
   return false;
@@ -919,7 +929,7 @@ function setScope(id, play){
     const t = shuffle && q.length > 1 ? q[Math.floor(Math.random() * q.length)] : q[0];
     loadSong(playlist.indexOf(t), true);
     flash('Đang nghe theo thể loại: ' + (catById(scope) || {name: ''}).name);
-  } else { if (cur >= 0) $('status').textContent = statusText(); if (!play) flash(scope ? 'Chỉ phát thể loại: ' + (catById(scope) || {name: ''}).name : 'Phát tất cả các bài'); renderPlaylist(); }
+  } else { if (cur >= 0) $('status').textContent = statusText(); if (!play) flash(qLoop() ? 'Lặp lại ' + queue.length + ' bài trong danh sách chờ' : scope ? 'Chỉ phát thể loại: ' + (catById(scope) || {name: ''}).name : 'Phát tất cả các bài'); renderPlaylist(); }
 }
 // ---- Lặp đi lặp lại một thể loại ----
 function loopCategory(id){
@@ -929,18 +939,18 @@ function loopCategory(id){
   const inside = cur >= 0 && q.includes(playlist[cur]);
   setScope(id, !!id && !inside); // đang nghe đúng thể loại rồi thì không phát lại từ đầu
   if (id && inside && audio.paused && !syncMode) audio.play().catch(() => {});
-  flash(id ? 'Đang lặp lại thể loại: ' + catById(id).name : 'Lặp lại tất cả các bài');
+  flash(id ? (id === '_queue' ? 'Đang lặp lại: ' : 'Đang lặp lại thể loại: ') + catById(id).name : 'Lặp lại tất cả các bài');
 }
 function loopPill(){
   const b = $('loopBtn'), c = scope ? catById(scope) : null, on = !!c && repeat === 'all';
-  b.innerHTML = IC.rep; b.appendChild(el('span', '', c ? (on ? 'Đang lặp: ' : 'Thể loại: ') + c.name : 'Lặp theo thể loại'));
+  b.innerHTML = IC.rep; b.appendChild(el('span', '', c ? (on ? 'Đang lặp: ' : qLoop() ? 'Đang nghe: ' : 'Thể loại: ') + c.name : 'Lặp theo thể loại'));
   b.classList.toggle('on', on); b.title = 'Chọn thể loại để phát đi phát lại';
 }
 function renderLoop(){
   const box = $('loopList'), n = {}; box.innerHTML = '';
   playlist.forEach(s => { const k = catKey(s); n[k] = (n[k] || 0) + 1; });
   if (hasLib()) n._off = playlist.filter(onDevice).length;
-  const items = [{id: '', name: 'Tất cả bài hát', color: '#ffffff', n: playlist.length}, ...(n._off ? [{...catById('_off'), n: n._off}] : []), ...cats.map(c => ({...c, n: n[c.id] || 0}))];
+  const items = [{id: '', name: 'Tất cả bài hát', color: '#ffffff', n: playlist.length}, {...catById('_queue'), name: 'Danh sách chờ của bạn', n: queue.length}, ...(n._off ? [{...catById('_off'), n: n._off}] : []), ...cats.map(c => ({...c, n: n[c.id] || 0}))];
   if (n._none) items.push({...catById('_none'), n: n._none});
   items.forEach(x => {
     const b = el('button', 'lpi'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', x.id === scope); b.disabled = !x.n;
@@ -951,7 +961,7 @@ function renderLoop(){
 $('loopBtn').onclick = () => { renderLoop(); $('loopDlg').showModal(); };
 $('loopClose').innerHTML = IC.x; $('loopClose').onclick = () => $('loopDlg').close();
 $('loopDlg').addEventListener('click', e => { if (e.target === $('loopDlg')) $('loopDlg').close(); });
-$('loopPl').onclick = () => { $('loopDlg').close(); viewCat = scope; renderPlaylist(); $('plDlg').showModal(); };
+$('loopPl').onclick = () => { $('loopDlg').close(); viewCat = qLoop() ? '' : scope; renderPlaylist(); $('plDlg').showModal(); };
 function setCat(s, id){ catMap[s.name] = id; saveCats(); ensureScope(); if (cur >= 0) $('status').textContent = statusText(); renderPlaylist(); }
 function addCat(name){
   name = String(name || '').trim(); if (!name) return null;
@@ -978,7 +988,7 @@ function renderCatChips(){
   });
   const bar = $('catBar'); bar.innerHTML = '';
   if (scope){
-    const c = catById(scope), sp = el('span'); sp.append('Đang nghe theo thể loại: ', el('b', '', c ? c.name : '')); bar.appendChild(sp);
+    const c = catById(scope), sp = el('span'); sp.append(qLoop() ? 'Đang lặp: ' : 'Đang nghe theo thể loại: ', el('b', '', c ? c.name : '')); bar.appendChild(sp);
     const b = el('button', '', 'Phát tất cả'); b.type = 'button'; b.onclick = () => setScope(''); bar.appendChild(b);
   }
   if (viewCat && viewCat !== scope && n[viewCat]){
@@ -1024,10 +1034,11 @@ $('catAdd').onclick = submitNewCat;
 $('catNew').onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); submitNewCat(); } };
 function renderQueue(){
   const ql = $('qlist'); ql.innerHTML = '';
-  if (!queue.length){ ql.appendChild(el('li', 'empty', 'Chưa có bài nào chờ. Bấm nút ＋ cạnh một bài bên dưới để cho bài đó phát ngay sau bài đang nghe.')); $('qclear').hidden = true; return; }
+  if (!queue.length){ ql.appendChild(el('li', 'empty', 'Chưa có bài nào chờ. Bấm nút ＋ cạnh một bài bên dưới để cho bài đó phát ngay sau bài đang nghe. Muốn nghe đi nghe lại các bài mình chọn thì bật “Lặp lại danh sách chờ”.')); $('qclear').hidden = true; return; }
   $('qclear').hidden = false;
+  const at = queue.indexOf(playlist[cur]), loop = qLoop();
   queue.forEach((x, k) => {
-    const li = el('li');
+    const li = el('li', loop && k === at ? 'act' : '');
     const gr = el('button', 'grip'); gr.innerHTML = GRIP; gr.title = 'Giữ và kéo để đổi thứ tự (hoặc phím ↑ ↓)'; gr.setAttribute('aria-label', 'Đổi thứ tự chờ: ' + x.title);
     gr.onpointerdown = e => dragStart(e, li, k, gr, ql, moveQ);
     gr.onkeydown = e => {
@@ -1036,9 +1047,9 @@ function renderQueue(){
       moveQ(k, to); const g = $('qlist').children[to]; if (g) g.querySelector('.grip').focus();
     };
     const main = el('button', 'plmain'), tx = el('span', 'pltx');
-    tx.append(el('span', 'plt', x.title), el('span', 'pls', k === 0 ? 'Phát tiếp theo' : 'Chờ thứ ' + (k + 1)));
+    tx.append(el('span', 'plt', x.title), el('span', 'pls', !loop ? (k === 0 ? 'Phát tiếp theo' : 'Chờ thứ ' + (k + 1)) : k === at ? 'Đang phát' : !shuffle && k === (at + 1) % queue.length ? 'Phát tiếp theo' : 'Bài ' + (k + 1) + ' trong vòng lặp'));
     main.append(el('span', 'pln', String(k + 1)), tx);
-    main.onclick = () => { queue.splice(k, 1); loadSong(playlist.indexOf(x), true); $('plDlg').close(); };
+    main.onclick = () => { if (!qLoop()) queue.splice(k, 1); loadSong(playlist.indexOf(x), true); $('plDlg').close(); };
     const bx = el('button', 'plact'); bx.innerHTML = IC.x; bx.title = 'Bỏ khỏi danh sách chờ';
     bx.onclick = () => { queue.splice(k, 1); renderPlaylist(); };
     li.append(gr, main, bx); ql.appendChild(li);
@@ -1151,6 +1162,7 @@ $('prev').onclick = () => {
 };
 $('next').onclick = () => { if (cur < 0) return; advance(true); };
 $('qclear').onclick = () => { queue = []; renderPlaylist(); plmsg('Đã xóa danh sách chờ.'); };
+$('qLoop').onclick = () => setQLoop(!qLoop());
 $('shuf').onclick = () => setShuffle(!shuffle, true);
 $('plBtn').onclick = () => { renderPlaylist(); $('plDlg').showModal(); };
 $('plClose').onclick = () => $('plDlg').close();
@@ -1238,7 +1250,7 @@ async function restoreLibrary(){
   let recs = []; try{ recs = (await DB.run('readonly', st => st.getAll())) || []; }catch(e){}
   recs.forEach(r => { const x = playlist.find(x => x.name === r.name); if (x && !x.blob && !x.off) Object.assign(x, {id: r.id, url: URL.createObjectURL(r.blob), blob: true}); }); // bài có sẵn mà máy này đã có → dùng bản trong máy, khỏi tải lại
   recs.forEach(r => { if (!playlist.some(x => x.name === r.name)) playlist.push({id: r.id, name: r.name, title: r.title, url: URL.createObjectURL(r.blob), blob: true, lrc: getLrc(r.name)}); });
-  applyOrder();
+  applyOrder(); restoreQ();
   ensureScope();
   if (playlist.length && cur < 0) loadSong(Math.max(0, playlist.indexOf(playable(scoped())[0])), false); else renderPlaylist();
   builtPh.forEach(c => photos.push({name: c.file, url: 'photos/' + c.file.split('/').map(encodeURIComponent).join('/'), builtin: true}));
@@ -1384,7 +1396,7 @@ async function warm(s){
 }
 async function warmAround(){
   const c = playlist[cur]; if (!c || !isWeb()) return;
-  const q = seq(), k = q.indexOf(c), nx = queue.length ? queue[0] : k >= 0 && k + 1 < q.length ? q[k + 1] : shuffle ? null : q[0];
+  const q = seq(), k = q.indexOf(c), nx = queue.length && !qLoop() ? queue[0] : k >= 0 && k + 1 < q.length ? q[k + 1] : shuffle ? null : q[0];
   await warm(c); await warm(nx);
   if (c === playlist[cur] && c.mem && audio.paused && !audio.currentTime && audio.src !== c.mem) audio.src = c.mem;
   warmed = warmed.filter(s => { if (s === c || s === nx || s === playlist[cur]) return true; URL.revokeObjectURL(s.mem); s.mem = null; return false; });
