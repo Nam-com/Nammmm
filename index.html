@@ -1550,11 +1550,15 @@ async function renderOff(){
   $('offNote').textContent = (job ? 'Đang tải ' + job.ok + '/' + (job.ok + left) + ' bài. Cứ nghe tiếp, nhưng đừng đóng trang hay khóa máy cho đến khi xong.' : dlMsg ? dlMsg : lib ? 'Bật công tắc để tải cả thể loại, nên dùng Wi-Fi. Bài mới thêm vào thể loại đó sẽ tự tải khi bạn mở trang.' : !kept && isWeb() ? 'Khi máy gần đầy, trình duyệt có thể tự xóa nhạc. Nên cài thành ứng dụng, hoặc bấm “Xuất sao lưu” trong Danh sách.' : 'Tắt mạng rồi mở lại trang để thử.')
     + (est && est.usage > 1048576 ? ' Đang dùng ' + sizeTxt(est.usage) + ' bộ nhớ.' : '');
 }
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEvt = e; if ($('offDlg').open) renderOff(); if (!$('pApp').hidden) renderApp(); });
-addEventListener('appinstalled', () => { instEvt = null; if ($('offDlg').open) renderOff(); if (!$('pApp').hidden) renderApp(); });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEvt = e; markApp(false); // trình duyệt mời cài nghĩa là máy chưa cài
+  if ($('offDlg').open) renderOff(); if (!$('pApp').hidden) renderApp(); });
+addEventListener('appinstalled', () => { instEvt = null; markApp(true); if ($('offDlg').open) renderOff(); if (!$('pApp').hidden) renderApp(); });
 
 // ---------- Tải web về thành app: APK cho Android, hướng dẫn riêng cho iPhone và máy tính ----------
 const APK = {file: 'app/la-vi-em.apk', v: '1.0', mb: '0,4'};
+// App đã cài dùng chung bộ nhớ với trình duyệt, nên mở app một lần là web biết máy này đã cài.
+const markApp = v => { try{ v ? localStorage.setItem('lve-app', '1') : localStorage.removeItem('lve-app'); }catch(e){} }, hasApp = () => { try{ return localStorage.getItem('lve-app') === '1'; }catch(e){ return false; } };
+if (isApp()) markApp(true);
 function renderApp(){
   const box = $('appBody'), step = (...t) => { const o = el('ol', 'steps'); t.forEach(x => o.appendChild(el('li', '', x))); box.appendChild(o); }, head = t => box.appendChild(el('div', 'sech', t)), acts = (...b) => { const d = el('div', 'custom'); d.append(...b.filter(Boolean)); box.appendChild(d); }, note = t => { const d = el('div', 'plfoot'); d.appendChild(el('span', '', t)); box.appendChild(d); };
   const apk = main => { const a = el('a', 'btn' + (main ? ' primary' : ''), 'Tải file APK (' + APK.mb + ' MB)'); a.href = APK.file; a.download = 'la-vi-em.apk'; a.style.padding = '0 16px'; return a; };
@@ -1569,7 +1573,15 @@ function renderApp(){
     if (!isApp()){ head('Cách 1: tải file APK'); acts(apk(!instEvt)); step('Tải xong thì mở file la-vi-em.apk.', 'Máy hỏi thì cho phép “Cài ứng dụng không rõ nguồn gốc”.', 'Nếu Play Protect cảnh báo app lạ, bấm “Chi tiết khác” → “Vẫn cài đặt”.'); if (instEvt){ head('Cách 2: cài thẳng, không cần tải file'); acts(inst('Cài ngay')); } }
     else acts(apk(false)); note('App dùng Chrome có sẵn trong máy nên rất nhẹ, tự cập nhật theo web, và dùng chung nhạc đã tải với web mở bằng Chrome.'); return;
   }
-  if (!isApp()){ head('Máy tính'); const b = inst('Cài lên máy tính này'); if (b) acts(b); else step('Mở web bằng Chrome hoặc Edge.', 'Bấm biểu tượng cài đặt ở cuối thanh địa chỉ, hoặc ⋮ → “Cài đặt trang này dưới dạng ứng dụng”.'); }
+  head('Máy tính');
+  const redo = () => { head('App vẫn hiện logo cũ, hoặc muốn cài lại?'); step('Mở app, bấm ⋮ ở góc trên → “Gỡ cài đặt Là vì em”.', 'Đừng tích ô xóa dữ liệu, để giữ nhạc đã tải và cài đặt.', 'Mở lại web này bằng Chrome hoặc Edge, vào đúng mục này rồi bấm “Cài lên máy tính này”.'); };
+  if (isApp()) redo();
+  else if (instEvt){ acts(inst('Cài lên máy tính này')); note('Bấm nút rồi chọn Cài đặt. App có biểu tượng riêng ngoài màn hình, mở ra không có thanh địa chỉ và nghe được khi mất mạng.'); }
+  else if (hasApp()){ const r = el('div', 'offrow ok'), x = el('div'); x.append(el('b', '', 'Máy này đã cài app rồi'), el('span', '', 'Mở bằng biểu tượng “Là vì em” ngoài màn hình hoặc trong menu Start.')); r.append(el('i', '', '✓'), x); box.appendChild(r); redo(); }
+  else {
+    const b = el('button', 'primary', 'Cài lên máy tính này'), out = el('div'); b.type = 'button'; acts(b); box.appendChild(out);
+    b.onclick = () => { if (instEvt){ renderApp(); $('offInst').click(); return; } out.innerHTML = ''; const keep = box.children.length; note('Trình duyệt chưa cho mở hộp cài đặt. Thường là vì máy đã cài app rồi: hãy tìm “Là vì em” ngoài màn hình hoặc trong menu Start.'); step('Nếu chưa cài: mở web bằng Chrome hoặc Edge (không phải cửa sổ ẩn danh).', 'Bấm biểu tượng cài đặt ở cuối thanh địa chỉ, hoặc ⋮ → “Truyền, lưu và chia sẻ” → “Cài đặt trang dưới dạng ứng dụng”.'); redo(); [...box.children].slice(keep).forEach(c => out.appendChild(c)); b.disabled = true; };
+  }
   head('Điện thoại Android'); acts(apk(false)); note('Tải file rồi gửi sang điện thoại Android để cài, hoặc mở web này trên điện thoại rồi vào đúng mục này. iPhone không dùng được file APK.');
 }
 addEventListener('offline', () => { offChanged(); goLocal(); flash('Mất mạng, vẫn nghe được các bài đã tải'); });
