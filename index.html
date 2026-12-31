@@ -236,6 +236,11 @@ html.rest *,html.rest *::before,html.rest *::after{animation-play-state:paused!i
 .slpset input{width:3.4ch;padding:0;border:0;border-bottom:2px dashed var(--bd);border-radius:0;outline:0;background:none;color:var(--fg);font:normal 800 44px/1.25 sans-serif;font-family:inherit;text-align:center;font-variant-numeric:tabular-nums}
 .slpset input:focus{border-bottom:2px solid var(--acc2)}
 .slpset.off label{opacity:.4}
+#slpDlg{overflow:auto}
+.slpsv{display:flex;justify-content:center;padding:6px 0 0}
+#slpSave{padding:0 20px;border-style:dashed;border-color:var(--rep-bd);color:var(--rep)}#slpSave:disabled{border-color:transparent;background:none;color:var(--mute);opacity:1;cursor:default}
+#slpMine.edit button[data-m]{border:1px solid #ff8a7a;color:#ff8a7a;background:none}
+#slpHint{padding:6px 18px 2px;font-size:13px;color:var(--mute)}
 #slpVal{padding:4px 0 10px;font-size:15px;font-weight:700}
 #moveLayer{position:fixed;inset:0 0 calc(0px - var(--gap,0px));z-index:60;touch-action:none;cursor:grab;background:rgba(0,0,0,.2)}
 #moveLayer.drag{cursor:grabbing}
@@ -544,7 +549,12 @@ html.xm-snow .tools button,html.xm-snow .pill,html.xm-snow .vol .spd,html.xm-sno
     <div class="slpset" id="slpSet"><button id="slpMinus" type="button" aria-label="Bớt 1 phút">−</button><label><input id="slpNum" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="done" value="30" aria-label="Số phút, gõ từ 1 đến 600">phút</label><button id="slpPlus" type="button" aria-label="Thêm 1 phút">+</button></div>
     <div class="spdval" id="slpVal" role="status"></div>
     <input id="slpRange" type="range" min="1" max="168" step="1" value="30" aria-label="Kéo chọn số phút">
+    <div class="slpsv"><button id="slpSave" type="button"></button></div>
   </div>
+  <div class="sech qh"><span>Mốc của bạn</span><button id="slpEdit" class="link" type="button" hidden>Xóa bớt</button></div>
+  <div class="chips" id="slpMine" role="group" aria-label="Mốc của bạn"></div>
+  <div id="slpHint">Chưa có mốc nào. Chỉnh số phút ở trên rồi bấm “Lưu mốc”, lần sau chỉ cần bấm một cái.</div>
+  <div class="sech">Mốc có sẵn</div>
   <div class="chips" id="slpChips" role="radiogroup" aria-label="Mốc thời gian"></div>
   <div class="plfoot"><span id="slpNote">Bấm vào số để gõ số phút bạn muốn (1 đến 600), hoặc bấm − + để chỉnh từng phút. Nhạc sẽ nhỏ dần rồi tự dừng khi hết giờ. Chọn “Hết bài này” để dừng khi bài đang nghe kết thúc.</span></div>
 </dialog>
@@ -2650,7 +2660,8 @@ function xmasBurst(elm){ // chạy thêm bên cạnh hiệu ứng tim, không th
   const btn = $('slpBtn'), dlg = $('slpDlg'), rng = $('slpRange'), PRESETS = [5, 10, 15, 30, 45, 60, 90, 120, 180, 240];
   const MOON = svg('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>');
   let mins = 30, on = false, mode = 'time', endAt = 0, tick = null, fading = false;
-  const MAX = 600, num = $('slpNum');
+  const MAX = 600, num = $('slpNum'); let mine = [], edit = false;
+  try{ const j = JSON.parse(localStorage.getItem('lve-sleepsv') || '[]'); if (Array.isArray(j)) mine = [...new Set(j.filter(m => Number.isInteger(m) && m >= 1 && m <= MAX))].sort((a, b) => a - b).slice(0, 30); }catch(e){}
   const toBar = m => m <= 120 ? m : 120 + Math.round((m - 120) / 10), fromBar = v => v <= 120 ? v : 120 + (v - 120) * 10; // thanh kéo: tới 120 phút thì từng phút một, sau đó mỗi nấc 10 phút
   try{ const m = parseInt(localStorage.getItem('lve-sleep')); if (m >= 1 && m <= MAX) mins = m; if (localStorage.getItem('lve-sleepm') === 'song') mode = 'song'; }catch(e){}
   const fmt = ms => { const t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
@@ -2664,7 +2675,9 @@ function xmasBurst(elm){ // chạy thêm bên cạnh hiệu ứng tim, không th
     if ($('slpVal').textContent !== txt) $('slpVal').textContent = txt;
     if (document.activeElement !== num) num.value = mins; $('slpSet').classList.toggle('off', mode === 'song'); $('slpMinus').disabled = mode === 'time' && mins <= 1; $('slpPlus').disabled = mode === 'time' && mins >= MAX;
     const v = toBar(mins); rng.value = v; rng.style.setProperty('--fill', ((v - 1) / 167 * 100) + '%'); rng.setAttribute('aria-valuetext', hm(mins));
-    document.querySelectorAll('#slpChips button').forEach(b => b.setAttribute('aria-checked', b.dataset.m === 'song' ? mode === 'song' : (mode === 'time' && +b.dataset.m === mins)));
+    const have = mine.includes(mins), sv = $('slpSave'), lb = mode === 'song' ? 'Chọn số phút để lưu thành mốc' : have ? 'Đã lưu mốc ' + hm(mins) : PRESETS.includes(mins) ? 'Mốc ' + hm(mins) + ' đã có sẵn' : mine.length >= 30 ? 'Đã đủ 30 mốc, xóa bớt để lưu thêm' : '+ Lưu mốc ' + hm(mins);
+    if (sv.textContent !== lb) sv.textContent = lb; sv.disabled = lb[0] !== '+'; // luôn chiếm một hàng để nút − + không bị xê dịch dưới ngón tay
+    document.querySelectorAll('#slpChips button,#slpMine button[data-m]').forEach(b => b.setAttribute('aria-checked', b.dataset.m === 'song' ? mode === 'song' : (mode === 'time' && +b.dataset.m === mins)));
   }
   function stopTick(){ clearInterval(tick); tick = null; }
   function fire(){
@@ -2685,6 +2698,18 @@ function xmasBurst(elm){ // chạy thêm bên cạnh hiệu ứng tim, không th
   function save(){ try{ localStorage.setItem('lve-sleep', String(mins)); localStorage.setItem('lve-sleepm', mode); }catch(e){} }
   PRESETS.forEach(m => { const b = el('button', '', hm(m)); b.type = 'button'; b.dataset.m = m; b.setAttribute('role', 'radio'); b.onclick = () => { mins = m; mode = 'time'; save(); on ? start() : render(); }; $('slpChips').appendChild(b); });
   { const b = el('button', '', 'Hết bài này'); b.type = 'button'; b.dataset.m = 'song'; b.setAttribute('role', 'radio'); b.onclick = () => { mode = 'song'; save(); on ? start() : render(); }; $('slpChips').appendChild(b); }
+  // Mốc tự lưu: xếp từ nhỏ đến lớn, giữ trên máy này
+  function drawMine(){
+    if (!mine.length) edit = false;
+    document.querySelectorAll('#slpMine button[data-m]').forEach(b => b.remove());
+    mine.forEach(m => { const b = el('button', '', hm(m) + (edit ? ' ✕' : '')); b.type = 'button'; b.dataset.m = m; if (edit) b.setAttribute('aria-label', 'Xóa mốc ' + hm(m));
+      b.onclick = () => { if (edit){ mine = mine.filter(x => x !== m); keep(); } else setMins(m); }; $('slpMine').appendChild(b); });
+    $('slpMine').classList.toggle('edit', edit); $('slpEdit').hidden = !mine.length; $('slpEdit').textContent = edit ? 'Xong' : 'Xóa bớt'; $('slpMine').hidden = !mine.length; $('slpHint').hidden = mine.length > 0; render();
+  }
+  function keep(){ try{ localStorage.setItem('lve-sleepsv', JSON.stringify(mine)); }catch(e){} drawMine(); }
+  $('slpSave').onclick = () => { if (!mine.includes(mins)) mine = [...mine, mins].sort((a, b) => a - b); keep(); };
+  $('slpEdit').onclick = () => { edit = !edit; drawMine(); };
+  dlg.addEventListener('close', () => { if (edit){ edit = false; drawMine(); } });
   const setMins = m => { mins = Math.max(1, Math.min(MAX, m)); mode = 'time'; save(); on ? start() : render(); };
   rng.oninput = () => setMins(fromBar(parseInt(rng.value)));
   // gõ số: nhận ngay khi số hợp lệ; gõ dở hoặc quá giới hạn thì chỉnh lại khi gõ xong
@@ -2713,8 +2738,8 @@ function xmasBurst(elm){ // chạy thêm bên cạnh hiệu ứng tim, không th
   btn.onclick = () => dlg.showModal();
   $('slpClose').innerHTML = IC.x; $('slpClose').onclick = () => dlg.close();
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-  window.sleepApi = {get: () => ({on, mode, mins, endAt, fading}), fireNow: fire};
-  render();
+  window.sleepApi = {get: () => ({on, mode, mins, endAt, fading, mine}), fireNow: fire};
+  drawMine();
 })();
 
 // ---------- Tốc độ phát ----------
